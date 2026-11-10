@@ -120,3 +120,22 @@
   .cart-order-reference strong{font-size:16px}
   .cart-header-link{min-width:54px}
 }
+
+/* ===== Chọn số lượng khi thêm vào giỏ & số lượng đang có trong giỏ ===== */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.add-to-cart-row{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+.add-to-cart-control .quantity-control{height:46px;flex:none}
+.add-to-cart-control .quantity-control button{width:30px;height:44px}
+.add-to-cart-quantity input{width:34px;height:44px;padding:0;border:0;background:transparent;text-align:center;font:11px var(--mono);color:var(--ink);outline:0}
+.add-to-cart-quantity:focus-within{outline:2px solid #3f4529;outline-offset:2px}
+.add-to-cart-row .add-to-cart-button{flex:1 1 140px;min-width:0;width:auto}
+.add-to-cart-button:focus-visible{outline:2px solid #3f4529;outline-offset:2px}
+.add-to-cart-control.is-compact .quantity-control{height:40px}
+.add-to-cart-control.is-compact .quantity-control button{height:38px}
+.add-to-cart-control.is-compact .add-to-cart-quantity input{height:38px}
+.add-to-cart-incart{display:inline-flex;align-items:center;margin-left:auto;padding:4px 10px;border:1px solid #cdd1bf;background:#eef0e8;color:#4d563f;font:11px var(--mono);letter-spacing:.04em;white-space:nowrap}
+.detail-purchase{max-width:460px}
+.detail-purchase .add-to-cart-control{max-width:460px}
+/* Bỏ các dòng số thứ tự: căn tiêu đề tile danh mục xuống đáy và bỏ khoảng trống thừa */
+.category-tile{justify-content:flex-end}
+.intro-strip>.intro-content:first-child{margin-top:0}

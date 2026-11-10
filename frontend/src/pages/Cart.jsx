@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../contexts/CartContext';
 import { getProductImage, PRODUCT_IMAGE_PLACEHOLDER } from '../utils/productImage';
+import { getPurchaseLimit } from '../utils/cartLimits';
 
 const formatPrice = (value) => new Intl.NumberFormat('vi-VN', {
   style: 'currency',
@@ -109,7 +110,7 @@ function Cart() {
 
             <div className="cart-items-list">
               {cartItems.map((item) => {
-                const atStockLimit = item.stock !== null && item.stock !== undefined && item.quantity >= item.stock;
+                const atStockLimit = item.quantity >= getPurchaseLimit(item.stock);
                 return (
                   <article className="cart-item" key={item.productId}>
                     <Link to={`/products/${item.productId}`} className="cart-item-image">

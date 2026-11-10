@@ -1,0 +1,32 @@
+[
+  {
+    "id": "mau-dien-thoai-a",
+    "name": "(Mẫu) Điện thoại A",
+    "price": 9990000,
+    "category_id": "phone",
+    "stock": 10,
+    "description": "Dữ liệu minh họa định dạng file. Thay bằng dữ liệu thật của bạn.",
+    "image_url": "",
+    "is_active": true
+  },
+  {
+    "id": "mau-laptop-b",
+    "name": "(Mẫu) Laptop B",
+    "price": 19990000,
+    "category_id": "laptop",
+    "stock": 5,
+    "description": "Dữ liệu minh họa định dạng file.",
+    "image_url": "",
+    "is_active": true
+  },
+  {
+    "id": "mau-phu-kien-c",
+    "name": "(Mẫu) Phụ kiện C",
+    "price": 390000,
+    "category_id": "accessories",
+    "stock": 0,
+    "description": "Sản phẩm hết hàng (stock = 0).",
+    "image_url": "",
+    "is_active": true
+  }
+]

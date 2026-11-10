@@ -1,0 +1,11 @@
+rules_version = '2';
+
+// ProductHub chỉ đọc/ghi Firestore thông qua backend (Firebase Admin SDK).
+// Admin SDK bỏ qua Security Rules nên có thể khóa hoàn toàn truy cập trực tiếp từ trình duyệt.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

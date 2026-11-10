@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
+import { getPurchaseLimit, getStockLimit } from '../utils/cartLimits';
+
 const CartContext = createContext(null);
 const CART_STORAGE_KEY = 'producthub.cart.v1';
 
@@ -22,17 +24,12 @@ function readStoredCart() {
           ? null
           : Math.max(0, Number(item.stock) || 0),
         quantity: Math.max(1, Math.floor(Number(item.quantity) || 1)),
-      }));
+      }))
+      .map((item) => ({ ...item, quantity: Math.max(1, Math.min(item.quantity, getPurchaseLimit(item.stock))) }));
   } catch (error) {
     console.warn('Không thể đọc giỏ hàng đã lưu:', error);
     return [];
   }
-}
-
-function getStockLimit(stock) {
-  if (stock === null || stock === undefined || stock === '') return Number.POSITIVE_INFINITY;
-  const parsedStock = Number(stock);
-  return Number.isFinite(parsedStock) ? Math.max(0, parsedStock) : Number.POSITIVE_INFINITY;
 }
 
 export function CartProvider({ children }) {
@@ -51,15 +48,16 @@ export function CartProvider({ children }) {
 
     const productId = String(product.id);
     const stockLimit = getStockLimit(product.stock);
+    const purchaseLimit = getPurchaseLimit(product.stock);
     if (stockLimit <= 0) return false;
 
     const quantityToAdd = Math.max(1, Math.floor(Number(requestedQuantity) || 1));
     setCartItems((currentItems) => {
       const existing = currentItems.find((item) => item.productId === productId);
       const currentQuantity = existing?.quantity || 0;
-      if (currentQuantity >= stockLimit) return currentItems;
+      if (currentQuantity >= purchaseLimit) return currentItems;
 
-      const nextQuantity = Math.min(currentQuantity + quantityToAdd, stockLimit);
+      const nextQuantity = Math.min(currentQuantity + quantityToAdd, purchaseLimit);
       const productSnapshot = {
         productId,
         name: product.name || 'Sản phẩm',
@@ -87,8 +85,8 @@ export function CartProvider({ children }) {
 
     setCartItems((currentItems) => currentItems.map((item) => {
       if (item.productId !== normalizedId) return item;
-      const stockLimit = getStockLimit(item.stock);
-      return { ...item, quantity: Math.max(1, Math.min(quantity, stockLimit)) };
+      const purchaseLimit = getPurchaseLimit(item.stock);
+      return { ...item, quantity: Math.max(1, Math.min(quantity, purchaseLimit)) };
     }));
   }, []);
 
