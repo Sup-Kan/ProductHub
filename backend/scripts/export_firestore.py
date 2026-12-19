@@ -43,7 +43,7 @@ def main(argv=None):
         from app.firebase_config import initialize_firebase
 
         db = initialize_firebase()
-        import firebase_admin
+        import firebase_admin  # pyright: ignore[reportMissingImports]
 
         project_id = firebase_admin.get_app().project_id
     except (ValueError, FileNotFoundError, ImportError) as exc:

@@ -26,8 +26,8 @@ def main(argv=None):
         from app.firebase_config import initialize_firebase
 
         initialize_firebase()
-        import firebase_admin
-        from firebase_admin import auth
+        import firebase_admin  # pyright: ignore[reportMissingImports]
+        from firebase_admin import auth  # pyright: ignore[reportMissingImports]
     except (ValueError, FileNotFoundError, ImportError) as exc:
         print(f"Không thể kết nối Firebase: {exc}")
         return 1

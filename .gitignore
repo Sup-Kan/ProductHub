@@ -7,6 +7,11 @@
 !**/.env.example
 **/serviceAccountKey.json
 **/*service-account*.json
+/tmp/
+/slides/
+/output/
+/database/products.json
+RUN.md
 
 # Python
 __pycache__/

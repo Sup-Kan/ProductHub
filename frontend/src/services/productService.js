@@ -6,6 +6,11 @@ export const getAllProducts = async () => {
     return response.data;
 };
 
+export const getProductsPage = async (page, search = '') => {
+    const response = await api.get('/products', { params: { page, search } });
+    return response.data;
+};
+
 // Lấy thông tin một sản phẩm
 export const getProductById = async (productId) => {
     const response = await api.get(`/products/${productId}`);

@@ -42,6 +42,7 @@ Vào [Firebase Console](https://console.firebase.google.com/) và làm lần lư
 ```bash
 cd backend
 python -m venv .venv
+Set-ExecutionPolicy Unrestricted -Scope Process
 # Windows (PowerShell):  .venv\Scripts\Activate.ps1
 # macOS / Linux:         source .venv/bin/activate
 pip install -r requirements.txt

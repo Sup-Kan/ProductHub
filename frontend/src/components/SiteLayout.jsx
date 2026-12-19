@@ -1,16 +1,26 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { useCart } from '../contexts/CartContext';
+import { useCategories } from '../contexts/CategoryContext';
+import LogoutButton from './LogoutButton';
 
-const NAV_ITEMS = [
-  { to: '/shop', label: 'Cửa hàng', category: '' },
-  { to: '/phones', label: 'Điện thoại', category: 'phone' },
-  { to: '/laptops', label: 'Laptop', category: 'laptop' },
-  { to: '/accessories', label: 'Phụ kiện', category: 'accessories' },
-];
+function AccountIcon({ add = false }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="10" cy="7" r="3.5" />
+      <path d="M3 20v-2a7 7 0 0 1 14 0v2" />
+      {add && <path d="M20 7v6m-3-3h6" />}
+    </svg>
+  );
+}
 
 export function SiteHeader() {
+  const { categories } = useCategories();
+  const navItems = [
+    { to: '/shop', label: 'Danh mục sản phẩm', category: '' },
+    ...categories.map((item) => ({ to: `/shop?category=${encodeURIComponent(item.id)}`, label: item.name, category: item.id })),
+  ];
   const location = useLocation();
   const routeCategory = {
     '/phones': 'phone',
@@ -22,8 +32,7 @@ export function SiteHeader() {
   const isAllProducts = location.pathname === '/shop' && !activeCategory;
   const [search, setSearch] = useState('');
   const navigate = useNavigate();
-  const { user, isAdmin } = useAuth();
-  const { cartCount } = useCart();
+  const { user, isAdmin, logout } = useAuth();
 
   const submitSearch = (event) => {
     event.preventDefault();
@@ -39,7 +48,7 @@ export function SiteHeader() {
           <Link to="/" className="brand-lockup" aria-label="ProductHub trang chủ">
             <img src="/pictures/brand/producthub-logo.png" alt="ProductHub logo" />
           </Link>
-          <form className="header-search" onSubmit={submitSearch}>
+          {location.pathname !== '/admin' && location.pathname !== '/admin/' && <form className="header-search" onSubmit={submitSearch}>
             <span className="search-symbol" aria-hidden="true">⌕</span>
             <input
               value={search}
@@ -48,23 +57,21 @@ export function SiteHeader() {
               aria-label="Tìm kiếm sản phẩm"
             />
             <button type="submit">Tìm kiếm</button>
-          </form>
+          </form>}
           <div className="header-actions">
-            <Link to="/products" className="header-icon-link cart-header-link" aria-label={`Giỏ hàng, ${cartCount} sản phẩm`}>
-              <span className="cart-header-icon-wrap">
-                <img src="/pictures/icons/cart.svg" alt="" />
-                {cartCount > 0 && <b className="cart-count-badge">{cartCount > 99 ? '99+' : cartCount}</b>}
-              </span>
-              <small>Giỏ hàng</small>
-            </Link>
-            {user && isAdmin
-              ? <Link to="/admin" className="header-icon-link"><span aria-hidden="true">♙</span><small>Quản trị</small></Link>
-              : <Link to="/login" className="header-icon-link"><span aria-hidden="true">♙</span><small>Đăng nhập</small></Link>}
+            {user ? <>
+              {isAdmin && <Link to="/admin" className="header-icon-link"><span aria-hidden="true">♙</span><small>Quản trị</small></Link>}
+              {!isAdmin && <Link to="/account" className="header-icon-link"><span aria-hidden="true">♙</span><small>Tài khoản</small></Link>}
+              {/* {isAdmin && <LogoutButton className="logout-button--header" onClick={async () => { await logout(); navigate('/'); }} />} */}
+            </> : <>
+              <Link to="/login" className="header-icon-link"><AccountIcon /><small>Đăng nhập</small></Link>
+              <Link to="/register" className="header-icon-link"><AccountIcon add /><small>Đăng ký</small></Link>
+            </>}
           </div>
         </div>
         <nav className="main-nav" aria-label="Điều hướng chính">
           <div className="main-nav-inner">
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const active = isStorePage && (item.category ? activeCategory === item.category : isAllProducts);
               return (
                 <Link
@@ -77,7 +84,6 @@ export function SiteHeader() {
                 </Link>
               );
             })}
-            <a href="/#contact" className="nav-link">Liên hệ</a>
           </div>
         </nav>
       </header>
@@ -86,6 +92,7 @@ export function SiteHeader() {
 }
 
 export function SiteFooter() {
+  const { categories } = useCategories();
   return (
     <footer className="site-footer">
       <div className="footer-inner">
@@ -96,28 +103,26 @@ export function SiteFooter() {
         </div>
         <div>
           <h3>Khám phá</h3>
-          <Link to="/shop">Cửa hàng</Link>
-          <Link to="/phones">Điện thoại</Link>
-          <Link to="/laptops">Laptop</Link>
-          <Link to="/accessories">Phụ kiện</Link>
-          <Link to="/products">Giỏ hàng</Link>
+          <Link to="/shop">Danh mục sản phẩm</Link>
+          {categories.map((item) => (
+            <Link key={item.id} to={`/shop?category=${encodeURIComponent(item.id)}`}>{item.name}</Link>
+          ))}
         </div>
         <div>
           <h3>ProductHub</h3>
           <a href="/#about">Về chúng tôi</a>
           <a href="/#faq">Câu hỏi thường gặp</a>
-          <a href="mailto:dainghiapham2511@gmail.com">Liên hệ</a>
+          <a href="mailto:Kan">Liên hệ</a>
           <Link to="/login">Quản trị viên</Link>
         </div>
         <div className="footer-contact">
           <h3>Kết nối</h3>
-          <p>Được xây dựng tại Việt Nam.</p>
-          <a href="mailto:dainghiapham2511@gmail.com">dainghiapham2511@gmail.com</a>
+          <a href="mailto:Kan">Kan</a>
         </div>
       </div>
       <div className="footer-bottom">
         <span>© {new Date().getFullYear()} ProductHub by Kan.</span>
-        <span>Thoughtfully made for curious minds.</span>
+        <span>Được thiết kế cho những người ham tìm hiểu.</span>
       </div>
     </footer>
   );

@@ -1,22 +1,16 @@
 import { Link } from 'react-router-dom';
-import AddToCartButton from './AddToCartButton';
 import { getProductImage, PRODUCT_IMAGE_PLACEHOLDER } from '../utils/productImage';
+import { useCategories } from '../contexts/CategoryContext';
+import FavoriteCount from './FavoriteCount';
 
 function ProductCard({ product }) {
-  const formatPrice = (price) => new Intl.NumberFormat('vi-VN', {
-    style: 'currency',
-    currency: 'VND',
-    maximumFractionDigits: 0,
-  }).format(price || 0);
+  const { categoryName } = useCategories();
   const image = getProductImage(product);
-  const category = ({ phone: 'Điện thoại', laptop: 'Laptop', accessories: 'Phụ kiện' })[product.category_id]
-    || product.category_id
-    || 'Sản phẩm';
+  const category = categoryName(product.category_id) || 'Sản phẩm';
 
   return (
     <article className="product-card">
       <Link to={`/products/${product.id}`} className="product-image-wrap">
-        <span className="product-tag">CURATED</span>
         <img
           src={image}
           alt={product.name}
@@ -31,11 +25,11 @@ function ProductCard({ product }) {
       <div className="product-card-info">
         <div className="product-category">{category}</div>
         <Link to={`/products/${product.id}`} className="product-name">{product.name}</Link>
-        <div className="product-card-bottom">
-          <strong>{formatPrice(product.price)}</strong>
+        <FavoriteCount productId={product.id} />
+        {/* <div className="product-card-bottom">
+          <span>Thông tin sản phẩm</span>
           <Link to={`/products/${product.id}`} aria-label={`Xem ${product.name}`}>↗</Link>
-        </div>
-        <AddToCartButton product={product} compact />
+        </div> */}
       </div>
     </article>
   );

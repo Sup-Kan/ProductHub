@@ -31,10 +31,24 @@ BATCH_SIZE = 400
 
 # Khớp với các trường mà backend (app/product_service.py) đang sử dụng
 KNOWN_FIELDS = {
-    "name", "price", "category_id", "description", "image_url",
+    "name", "brand", "price", "category_id", "description", "introduction", "specifications", "reference_url", "reference_note", "image_url",
     "stock", "is_active", "created_at", "updated_at",
 }
 TIMESTAMP_FIELDS = ("created_at", "updated_at")
+
+SPEC_LABELS = {
+    "ram": "RAM", "storage": "Bộ nhớ", "screen": "Màn hình", "os": "Hệ điều hành",
+    "battery": "Pin", "weight": "Trọng lượng", "chip": "Chip", "camera": "Camera",
+    "cpu": "CPU", "gpu": "GPU", "connectivity": "Kết nối", "type": "Loại",
+    "charging": "Sạc", "anc": "Chống ồn", "ports": "Cổng kết nối",
+    "water_resistance": "Kháng nước", "dpi": "DPI", "compatibility": "Tương thích",
+    "capacity": "Dung lượng", "material": "Chất liệu", "polling_rate": "Tần số phản hồi",
+    "layout": "Bố cục", "switch": "Switch", "power": "Công suất", "technology": "Công nghệ",
+    "protocol": "Giao thức", "output_power": "Công suất đầu ra", "safety": "An toàn",
+    "data_speed": "Tốc độ dữ liệu", "cable_length": "Chiều dài cáp", "protection": "Bảo vệ",
+    "zipper": "Khóa kéo", "compartments": "Ngăn chứa", "interface": "Giao diện kết nối",
+    "read_speed": "Tốc độ đọc", "write_speed": "Tốc độ ghi", "durability": "Độ bền",
+}
 
 
 def slugify(text):
@@ -78,6 +92,14 @@ def build_document(item, server_timestamp):
     data = {k: v for k, v in item.items() if k != "id"}
     warnings = []
 
+    if "specs" in data:
+        specs = data.pop("specs")
+        if not isinstance(specs, dict) or any(not isinstance(value, str) for value in specs.values()):
+            raise ValueError("specs phải là object chứa các giá trị chuỗi")
+        data["specifications"] = "\n".join(
+            f"{SPEC_LABELS.get(key, key)}: {value}" for key, value in specs.items()
+        )
+
     for field in ("name", "price", "category_id", "stock"):
         if field not in data:
             raise ValueError(f"Thiếu trường bắt buộc: {field}")
@@ -97,7 +119,7 @@ def build_document(item, server_timestamp):
     if not isinstance(data["category_id"], str) or not data["category_id"].strip():
         raise ValueError("category_id phải là chuỗi không rỗng")
 
-    for field in ("description", "image_url"):
+    for field in ("brand", "description", "introduction", "specifications", "reference_url", "reference_note", "image_url"):
         if field in data and not isinstance(data[field], str):
             raise ValueError(f"Trường {field} phải là chuỗi")
     if "is_active" in data and not isinstance(data["is_active"], bool):
@@ -151,6 +173,7 @@ def main(argv=None):
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--skip-existing", action="store_true", help="Chỉ thêm tài liệu chưa có ID trong Firestore")
     mode.add_argument("--force", action="store_true", help="Ghi đè tài liệu có cùng ID (không xóa tài liệu khác)")
+    mode.add_argument("--update-content", action="store_true", help="Cập nhật mô tả, giới thiệu và thông số của sản phẩm đã có ID")
     parser.add_argument("--yes", action="store_true", help="Bỏ qua bước nhập lại Project ID để xác nhận")
     args = parser.parse_args(argv)
 
@@ -175,7 +198,7 @@ def main(argv=None):
         from app.firebase_config import initialize_firebase
 
         db = initialize_firebase()
-        import firebase_admin
+        import firebase_admin # pyright: ignore[reportMissingImports]
 
         project_id = firebase_admin.get_app().project_id
     except (ValueError, FileNotFoundError, ImportError) as exc:
@@ -185,17 +208,28 @@ def main(argv=None):
     existing = {doc.id for doc in db.collection(COLLECTION).select([]).stream()}
     print(f"Firebase Project: {project_id} | collection '{COLLECTION}' đang có {len(existing)} tài liệu")
 
-    if existing and not (args.skip_existing or args.force):
+    if existing and not (args.skip_existing or args.force or args.update_content):
         print(
             "Dừng lại: collection đã có dữ liệu. Dùng --skip-existing để chỉ thêm tài liệu còn thiếu, "
             "hoặc --force để ghi đè các tài liệu cùng ID. Script không bao giờ xóa dữ liệu."
         )
         return 2
 
-    to_write = {k: v for k, v in documents.items() if not (args.skip_existing and k in existing)}
+    if args.update_content:
+        content_fields = ("brand", "description", "introduction", "specifications", "reference_url", "reference_note")
+        to_write = {
+            key: {field: value[field] for field in content_fields if field in value}
+            for key, value in documents.items() if key in existing
+        }
+        to_write = {key: value for key, value in to_write.items() if value}
+    else:
+        to_write = {k: v for k, v in documents.items() if not (args.skip_existing and k in existing)}
     skipped = len(documents) - len(to_write)
     overwritten = sum(1 for k in to_write if k in existing)
-    print(f"Sẽ ghi {len(to_write)} tài liệu (bỏ qua {skipped}, ghi đè {overwritten}).")
+    if args.update_content:
+        print(f"Sẽ cập nhật nội dung {len(to_write)} sản phẩm đã có ID (bỏ qua {skipped}).")
+    else:
+        print(f"Sẽ ghi {len(to_write)} tài liệu (bỏ qua {skipped}, ghi đè {overwritten}).")
 
     if not to_write:
         print("Không có gì để ghi.")
@@ -214,10 +248,17 @@ def main(argv=None):
     for start in range(0, len(items_list), BATCH_SIZE):
         batch = db.batch()
         for doc_id, data in items_list[start:start + BATCH_SIZE]:
-            batch.set(db.collection(COLLECTION).document(doc_id), data)
+            reference = db.collection(COLLECTION).document(doc_id)
+            if args.update_content:
+                batch.update(reference, {**data, "updated_at": _server_timestamp()})
+            else:
+                batch.set(reference, data)
         batch.commit()
 
-    print(f"Hoàn tất: đã ghi {len(to_write)} sản phẩm vào '{COLLECTION}'.")
+    if args.update_content:
+        print(f"Hoàn tất: đã cập nhật nội dung {len(to_write)} sản phẩm trong '{COLLECTION}'.")
+    else:
+        print(f"Hoàn tất: đã ghi {len(to_write)} sản phẩm vào '{COLLECTION}'.")
     return 0
 
 

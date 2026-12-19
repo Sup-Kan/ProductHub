@@ -1,17 +1,44 @@
 
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import LogoutButton from '../components/LogoutButton';
 import { useAuth } from '../contexts/AuthContext';
+import { useCategories } from '../contexts/CategoryContext';
 import {
-    getAllProducts,
+    getProductsPage,
     createProduct,
     updateProduct,
     deleteProduct
 } from '../services/productService';
 
+const PAGE_SIZE = 10;
+const normalizeCategorySearch = (value) => value.normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 
 function Admin() {
     const { user, logout } = useAuth();
+    const navigate = useNavigate();
+    const [activeSection, setActiveSection] = useState('categories');
+    const { categories, categoryName, addCategory, renameCategory, deleteCategory } = useCategories();
+    const [categoryInput, setCategoryInput] = useState('');
+    const [categorySearch, setCategorySearch] = useState('');
+    const [showCategoryForm, setShowCategoryForm] = useState(false);
+    const [categoryMessage, setCategoryMessage] = useState('');
+    const [categoryError, setCategoryError] = useState('');
+    const [savingCategory, setSavingCategory] = useState(false);
+    const [editingCategory, setEditingCategory] = useState(null);
+    const [categoryNameDraft, setCategoryNameDraft] = useState('');
     const [products, setProducts] = useState([]);
+    const [productSearch, setProductSearch] = useState('');
+    const [page, setPage] = useState(1);
+    const [displayedPage, setDisplayedPage] = useState(1);
+    const [total, setTotal] = useState(0);
+    const [refresh, setRefresh] = useState(0);
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    const matchingCategories = categories.filter((category) =>
+        normalizeCategorySearch(category.name).includes(normalizeCategorySearch(categorySearch.trim()))
+    );
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [showForm, setShowForm] = useState(false);
@@ -20,13 +47,67 @@ function Admin() {
     const [successMessage, setSuccessMessage] = useState('');
     const [editingProductId, setEditingProductId] = useState(null);
 
+    const handleAddCategory = async (event) => {
+        event.preventDefault();
+        setCategoryError('');
+        setCategoryMessage('');
+        try {
+            setSavingCategory(true);
+            const category = await addCategory(categoryInput.trim());
+            setCategoryMessage(`Đã thêm danh mục “${category.name}”.`);
+            setCategoryInput('');
+            setShowCategoryForm(false);
+        } catch (err) {
+            setCategoryError(err.response?.data?.message || err.message || 'Không thể thêm danh mục.');
+        } finally {
+            setSavingCategory(false);
+        }
+    };
+
+    const handleRenameCategory = async (event) => {
+        event.preventDefault();
+        setCategoryError('');
+        setCategoryMessage('');
+        try {
+            setSavingCategory(true);
+            await renameCategory(editingCategory, categoryNameDraft.trim());
+            setEditingCategory(null);
+            setCategoryMessage('Đã sửa tên danh mục.');
+            setRefresh((value) => value + 1);
+        } catch (err) {
+            setCategoryError(err.response?.data?.message || err.message || 'Không thể sửa danh mục.');
+        } finally {
+            setSavingCategory(false);
+        }
+    };
+
+    const handleDeleteCategory = async (category) => {
+        if (!window.confirm(`Bạn có chắc chắn muốn xóa danh mục “${category.name}” không?`)) return;
+        setCategoryError('');
+        setCategoryMessage('');
+        try {
+            setSavingCategory(true);
+            await deleteCategory(category.id);
+            if (editingCategory === category.id) setEditingCategory(null);
+            setCategoryMessage('Đã xóa danh mục.');
+            setRefresh((value) => value + 1);
+        } catch (err) {
+            setCategoryError(err.response?.data?.message || err.message || 'Không thể xóa danh mục.');
+        } finally {
+            setSavingCategory(false);
+        }
+    };
+
 
     const initialFormData = {
         name: '',
-        price: '',
+        brand: '',
         category_id: '',
-        stock: '',
         description: '',
+        introduction: '',
+        specifications: '',
+        reference_url: '',
+        reference_note: '',
         image_url: '',
         is_active: true
     };
@@ -35,10 +116,13 @@ function Admin() {
 
     const [editFormData, setEditFormData] = useState({
         name: '',
-        price: '',
+        brand: '',
         category_id: '',
-        stock: '',
         description: '',
+        introduction: '',
+        specifications: '',
+        reference_url: '',
+        reference_note: '',
         image_url: '',
         is_active: true
     });
@@ -46,6 +130,7 @@ function Admin() {
     const handleLogout = async () => {
         try {
             await logout();
+            navigate('/', { replace: true });
         } catch (error) {
             console.error('Đăng xuất thất bại:', error);
         }
@@ -70,10 +155,15 @@ function Admin() {
 
             const productData = {
                 name: formData.name.trim(),
-                price: Number(formData.price),
+                brand: formData.brand.trim(),
+                price: 0,
                 category_id: formData.category_id,
-                stock: Number(formData.stock),
+                stock: 0,
                 description: formData.description.trim(),
+                introduction: formData.introduction.trim(),
+                specifications: formData.specifications.trim(),
+                reference_url: formData.reference_url.trim(),
+                reference_note: formData.reference_note.trim(),
                 image_url: formData.image_url.trim(),
                 is_active: formData.is_active
             };
@@ -92,19 +182,8 @@ function Admin() {
             setFormData(initialFormData);
             setShowForm(false);
 
-            // Tải lại danh sách từ Backend
-            try {
-                const refreshed = await getAllProducts();
-
-                if (refreshed.success) {
-                    setProducts(refreshed.data);
-                }
-            } catch (refreshError) {
-                console.error(
-                    'Không thể làm mới danh sách:',
-                    refreshError
-                );
-            }
+            setPage(1);
+            setRefresh((value) => value + 1);
 
         } catch (err) {
             console.error('Lỗi khi thêm sản phẩm:', err);
@@ -137,12 +216,14 @@ function Admin() {
 
             const productData = {
                 name: editFormData.name.trim(),
-                price: Number(editFormData.price),
+                brand: editFormData.brand.trim(),
                 category_id: editFormData.category_id,
-                stock: Number(editFormData.stock),
                 description: editFormData.description.trim(),
-                image_url: editFormData.image_url.trim(),
-                is_active: editFormData.is_active
+                introduction: editFormData.introduction.trim(),
+                specifications: editFormData.specifications.trim(),
+                reference_url: editFormData.reference_url.trim(),
+                reference_note: editFormData.reference_note.trim(),
+                image_url: editFormData.image_url.trim()
             };
 
             const result = await updateProduct(
@@ -160,11 +241,7 @@ function Admin() {
             setSuccessMessage(result.message);
             setEditingProductId(null);
 
-            const refreshed = await getAllProducts();
-
-            if (refreshed.success) {
-                setProducts(refreshed.data);
-            }
+            setRefresh((value) => value + 1);
 
         } catch (err) {
             console.error('Lỗi khi cập nhật sản phẩm:', err);
@@ -201,12 +278,7 @@ function Admin() {
 
             setSuccessMessage(result.message);
 
-            // Cập nhật lại danh sách sản phẩm
-            const refreshed = await getAllProducts();
-
-            if (refreshed.success) {
-                setProducts(refreshed.data);
-            }
+            setRefresh((value) => value + 1);
 
         } catch (err) {
             console.error('Lỗi khi xóa sản phẩm:', err);
@@ -223,10 +295,13 @@ function Admin() {
 
         setEditFormData({
             name: product.name || '',
-            price: String(product.price ?? ''),
+            brand: product.brand || '',
             category_id: product.category_id || '',
-            stock: String(product.stock ?? ''),
             description: product.description || '',
+            introduction: typeof product.introduction === 'string' ? product.introduction : '',
+            specifications: typeof product.specifications === 'string' ? product.specifications : '',
+            reference_url: product.reference_url || '',
+            reference_note: product.reference_note || '',
             image_url: product.image_url || '',
             is_active: product.is_active ?? true
         });
@@ -237,35 +312,38 @@ function Admin() {
     };
 
     useEffect(() => {
+        if (activeSection !== 'products') return undefined;
+        let cancelled = false;
         const fetchProducts = async () => {
             try {
-                setLoading(true);
                 setError('');
 
-                const result = await getAllProducts();
+                const result = await getProductsPage(page, productSearch.trim());
+                if (cancelled) return;
 
                 if (result.success) {
                     setProducts(result.data);
+                    setTotal(result.total);
+                    setDisplayedPage(result.page);
+                    if (result.page !== page) setPage(result.page);
                 } else {
                     setError('Không thể tải danh sách sản phẩm.');
                 }
             } catch (err) {
+                if (cancelled) return;
                 console.error('Lỗi khi tải sản phẩm:', err);
                 setError('Không thể kết nối đến máy chủ.');
             } finally {
-                setLoading(false);
+                if (!cancelled) setLoading(false);
             }
         };
 
-        fetchProducts();
-    }, []);
-
-    const formatPrice = (price) => {
-        return new Intl.NumberFormat('vi-VN', {
-            style: 'currency',
-            currency: 'VND',
-        }).format(price || 0);
-    };
+        const timer = window.setTimeout(fetchProducts, productSearch ? 300 : 0);
+        return () => {
+            cancelled = true;
+            window.clearTimeout(timer);
+        };
+    }, [activeSection, page, productSearch, refresh]);
 
     return (
         <div className="container mt-5 mb-5">
@@ -278,80 +356,112 @@ function Admin() {
                     </p>
                 </div>
 
-                <button
-                    className="btn btn-danger"
-                    onClick={handleLogout}
-                >
-                    Đăng xuất
-                </button>
+                <LogoutButton onClick={handleLogout} />
             </div>
 
             <hr />
 
-            {/* Dashboard */}
-            <div className="row g-3 mb-4">
-                <div className="col-md-4">
-                    <div className="card shadow-sm">
-                        <div className="card-body">
-                            <h5 className="card-title">
-                                Quản lý sản phẩm
-                            </h5>
-                            <p className="card-text text-muted">
-                                Thêm, chỉnh sửa và xóa sản phẩm.
-                            </p>
+            <div className="row g-4">
+                <aside className="col-md-3 col-lg-2">
+                    <nav className="section-nav" aria-label="Điều hướng quản trị">
+                        <button type="button"
+                            aria-current={activeSection === 'categories' ? 'page' : undefined}
+                            onClick={() => setActiveSection('categories')}>Danh mục</button>
+                        <button type="button"
+                            aria-current={activeSection === 'products' ? 'page' : undefined}
+                            onClick={() => setActiveSection('products')}>Danh sách sản phẩm</button>
+                    </nav>
+                </aside>
+                <section className="col-md-9 col-lg-10">
+            {activeSection === 'categories' && <div className="card shadow-sm mb-4">
+              <div className="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 className="mb-0">Danh mục</h5>
+                <button type="button" className="btn btn-light btn-sm"
+                    onClick={() => { setShowCategoryForm(!showCategoryForm); setCategoryError(''); setCategoryMessage(''); }}>
+                    {showCategoryForm ? 'Đóng biểu mẫu' : '+ Thêm danh mục'}
+                </button>
+              </div>
+              <div className="card-body">
+                {showCategoryForm && (
+                    <form className="mb-3" onSubmit={handleAddCategory}>
+                        <label className="form-label" htmlFor="new-category">Tên danh mục</label>
+                        <div className="d-flex gap-2">
+                            <input id="new-category" className="form-control" value={categoryInput}
+                                onChange={(event) => setCategoryInput(event.target.value)}
+                                maxLength={60} required />
+                            <button className="btn btn-primary text-nowrap" disabled={savingCategory} type="submit">
+                                Lưu danh mục
+                            </button>
                         </div>
+                    </form>
+                )}
+                    <div className="mb-3">
+                        <label className="form-label" htmlFor="category-search">Tìm kiếm danh mục</label>
+                        <input id="category-search" type="search" className="form-control"
+                            placeholder="Nhập tên danh mục..." value={categorySearch}
+                            onChange={(event) => setCategorySearch(event.target.value)} />
                     </div>
-                </div>
-
-                <div className="col-md-4">
-                    <div className="card shadow-sm">
-                        <div className="card-body">
-                            <h5 className="card-title">
-                                Quản lý danh mục
-                            </h5>
-                            <p className="card-text text-muted">
-                                Theo dõi các danh mục sản phẩm.
-                            </p>
-                            <span className="badge bg-secondary">
-                                Chưa triển khai
-                            </span>
-                        </div>
+                    <div className="list-group">
+                        {matchingCategories.length === 0 && <div className="list-group-item">
+                            {categorySearch.trim() ? 'Không tìm thấy danh mục phù hợp.' : 'Chưa có danh mục.'}
+                        </div>}
+                        {matchingCategories.map((category) => (
+                            <div key={category.id} className="list-group-item">
+                                {editingCategory === category.id ? (
+                                    <form className="d-flex flex-wrap gap-2" onSubmit={handleRenameCategory}>
+                                        <input className="form-control flex-grow-1" aria-label="Tên danh mục"
+                                            value={categoryNameDraft} maxLength={60} required
+                                            onChange={(event) => setCategoryNameDraft(event.target.value)} />
+                                        <button type="submit" className="btn btn-primary" disabled={savingCategory}>Lưu</button>
+                                        <button type="button" className="btn btn-outline-secondary" onClick={() => setEditingCategory(null)}>Hủy</button>
+                                    </form>
+                                ) : (
+                                    <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                        <span>{category.name}</span>
+                                        <div className="d-flex gap-2">
+                                            <button type="button" className="btn btn-warning btn-sm" disabled={savingCategory}
+                                                onClick={() => { setEditingCategory(category.id); setCategoryNameDraft(category.name); setCategoryError(''); setCategoryMessage(''); }}>
+                                                Sửa tên
+                                            </button>
+                                            <button type="button" className="btn btn-danger btn-sm delete-button" disabled={savingCategory}
+                                                onClick={() => handleDeleteCategory(category)}>Xóa</button>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        ))}
                     </div>
-                </div>
-
-                <div className="col-md-4">
-                    <div className="card shadow-sm">
-                        <div className="card-body">
-                            <h5 className="card-title">
-                                Tài khoản quản trị
-                            </h5>
-                            <p className="card-text text-muted">
-                                Thông tin tài khoản đang đăng nhập.
-                            </p>
-                            <span className="badge bg-success">
-                                Admin
-                            </span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                {categoryError && <p className="text-danger mt-2 mb-0" role="alert">{categoryError}</p>}
+                {categoryMessage && <p className="text-success mt-2 mb-0" role="status">{categoryMessage}</p>}
+              </div>
+            </div>}
 
             {/* Product management */}
-            <div className="card shadow-sm">
+            {activeSection === 'products' && <div className="card shadow-sm">
                 <div className="card-header bg-primary text-white d-flex justify-content-between align-items-center">
                     <h5 className="mb-0">
-                        Danh sách sản phẩm ({products.length})
+                        Danh sách sản phẩm ({total})
                     </h5>
 
-                    <button
-                        className="btn btn-light btn-sm"
-                        onClick={() => {
-                            setShowForm(!showForm);
-                            setFormError('');
-                        }}
-                    >
-                        {showForm ? 'Đóng biểu mẫu' : '+ Thêm sản phẩm'}
-                    </button>
+                    <div className="d-flex gap-2">
+                        <button
+                            className="btn btn-light btn-sm"
+                            disabled={submitting}
+                            onClick={() => {
+                                setShowForm(!showForm);
+                                setEditingProductId(null);
+                                setFormError('');
+                            }}
+                        >
+                            {showForm ? 'Đóng biểu mẫu' : '+ Thêm sản phẩm'}
+                        </button>
+                        {editingProductId && (
+                            <button type="button" className="btn btn-outline-light btn-sm" disabled={submitting}
+                                onClick={() => { setEditingProductId(null); setFormError(''); }}>
+                                Đóng chỉnh sửa
+                            </button>
+                        )}
+                    </div>
                 </div>
 
                 <div className="card-body">
@@ -389,20 +499,11 @@ function Admin() {
                                     </div>
 
                                     <div className="col-md-6">
-                                        <label className="form-label">
-                                            Giá sản phẩm (VNĐ) *
-                                        </label>
-                                        <input
-                                            type="number"
-                                            name="price"
-                                            className="form-control"
-                                            min="0"
-                                            step="1"
-                                            value={formData.price}
-                                            onChange={handleInputChange}
-                                            required
-                                        />
+                                        <label className="form-label" htmlFor="product-brand">Hãng</label>
+                                        <input id="product-brand" name="brand" className="form-control"
+                                            value={formData.brand} onChange={handleInputChange} />
                                     </div>
+
 
                                     <div className="col-md-6">
                                         <label className="form-label">
@@ -416,27 +517,12 @@ function Admin() {
                                             required
                                         >
                                             <option value="">Chọn danh mục</option>
-                                            <option value="phone">Phone</option>
-                                            <option value="laptop">Laptop</option>
-                                            <option value="accessories">Accessories</option>
+                                            {categories.map((category) => (
+                                                <option key={category.id} value={category.id}>{category.name}</option>
+                                            ))}
                                         </select>
                                     </div>
 
-                                    <div className="col-md-6">
-                                        <label className="form-label">
-                                            Số lượng tồn kho *
-                                        </label>
-                                        <input
-                                            type="number"
-                                            name="stock"
-                                            className="form-control"
-                                            min="0"
-                                            step="1"
-                                            value={formData.stock}
-                                            onChange={handleInputChange}
-                                            required
-                                        />
-                                    </div>
 
                                     <div className="col-12">
                                         <label className="form-label">
@@ -449,6 +535,26 @@ function Admin() {
                                             value={formData.description}
                                             onChange={handleInputChange}
                                         />
+                                    </div>
+
+                                    <div className="col-12">
+                                        <label className="form-label" htmlFor="product-introduction">Giới thiệu sản phẩm</label>
+                                        <textarea id="product-introduction" name="introduction" className="form-control" rows="4"
+                                            value={formData.introduction} onChange={handleInputChange} />
+                                    </div>
+
+                                    <div className="col-12">
+                                        <label className="form-label" htmlFor="product-specifications">Thông số kỹ thuật</label>
+                                        <textarea id="product-specifications" name="specifications" className="form-control" rows="4"
+                                            value={formData.specifications} onChange={handleInputChange}
+                                            placeholder={'Mỗi dòng một thông số, ví dụ\nRAM: 8 GB\nBộ nhớ: 256 GB'} />
+                                    </div>
+
+                                    <div className="col-12">
+                                        <label className="form-label" htmlFor="reference-url">Đường dẫn trang sản phẩm của hãng</label>
+                                        <input id="reference-url" type="url" name="reference_url" className="form-control" value={formData.reference_url} onChange={handleInputChange} />
+                                        <label className="form-label mt-2" htmlFor="reference-note">Ghi chú liên kết</label>
+                                        <input id="reference-note" name="reference_note" className="form-control" value={formData.reference_note} onChange={handleInputChange} />
                                     </div>
 
                                     <div className="col-12">
@@ -465,24 +571,6 @@ function Admin() {
                                         />
                                     </div>
 
-                                    <div className="col-12">
-                                        <div className="form-check">
-                                            <input
-                                                type="checkbox"
-                                                name="is_active"
-                                                className="form-check-input"
-                                                id="is_active"
-                                                checked={formData.is_active}
-                                                onChange={handleInputChange}
-                                            />
-                                            <label
-                                                className="form-check-label"
-                                                htmlFor="is_active"
-                                            >
-                                                Đang kinh doanh
-                                            </label>
-                                        </div>
-                                    </div>
 
                                     <div className="col-12">
                                         <button
@@ -541,20 +629,11 @@ function Admin() {
                                     </div>
 
                                     <div className="col-md-6">
-                                        <label className="form-label">
-                                            Giá sản phẩm (VNĐ) *
-                                        </label>
-                                        <input
-                                            type="number"
-                                            name="price"
-                                            className="form-control"
-                                            min="0"
-                                            step="1"
-                                            value={editFormData.price}
-                                            onChange={handleEditInputChange}
-                                            required
-                                        />
+                                        <label className="form-label" htmlFor="edit-product-brand">Hãng</label>
+                                        <input id="edit-product-brand" name="brand" className="form-control"
+                                            value={editFormData.brand} onChange={handleEditInputChange} />
                                     </div>
+
 
                                     <div className="col-md-6">
                                         <label className="form-label">
@@ -568,27 +647,12 @@ function Admin() {
                                             required
                                         >
                                             <option value="">Chọn danh mục</option>
-                                            <option value="phone">Phone</option>
-                                            <option value="laptop">Laptop</option>
-                                            <option value="accessories">Accessories</option>
+                                            {categories.map((category) => (
+                                                <option key={category.id} value={category.id}>{category.name}</option>
+                                            ))}
                                         </select>
                                     </div>
 
-                                    <div className="col-md-6">
-                                        <label className="form-label">
-                                            Số lượng tồn kho *
-                                        </label>
-                                        <input
-                                            type="number"
-                                            name="stock"
-                                            className="form-control"
-                                            min="0"
-                                            step="1"
-                                            value={editFormData.stock}
-                                            onChange={handleEditInputChange}
-                                            required
-                                        />
-                                    </div>
 
                                     <div className="col-12">
                                         <label className="form-label">
@@ -604,6 +668,26 @@ function Admin() {
                                     </div>
 
                                     <div className="col-12">
+                                        <label className="form-label" htmlFor="edit-product-introduction">Giới thiệu sản phẩm</label>
+                                        <textarea id="edit-product-introduction" name="introduction" className="form-control" rows="4"
+                                            value={editFormData.introduction} onChange={handleEditInputChange} />
+                                    </div>
+
+                                    <div className="col-12">
+                                        <label className="form-label" htmlFor="edit-product-specifications">Thông số kỹ thuật</label>
+                                        <textarea id="edit-product-specifications" name="specifications" className="form-control" rows="4"
+                                            value={editFormData.specifications} onChange={handleEditInputChange}
+                                            placeholder={'Mỗi dòng một thông số, ví dụ\nRAM: 8 GB\nBộ nhớ: 256 GB'} />
+                                    </div>
+
+                                    <div className="col-12">
+                                        <label className="form-label" htmlFor="edit-reference-url">Đường dẫn trang sản phẩm của hãng</label>
+                                        <input id="edit-reference-url" type="url" name="reference_url" className="form-control" value={editFormData.reference_url} onChange={handleEditInputChange} />
+                                        <label className="form-label mt-2" htmlFor="edit-reference-note">Ghi chú liên kết</label>
+                                        <input id="edit-reference-note" name="reference_note" className="form-control" value={editFormData.reference_note} onChange={handleEditInputChange} />
+                                    </div>
+
+                                    <div className="col-12">
                                         <label className="form-label">
                                             URL hình ảnh
                                         </label>
@@ -616,24 +700,6 @@ function Admin() {
                                         />
                                     </div>
 
-                                    <div className="col-12">
-                                        <div className="form-check">
-                                            <input
-                                                type="checkbox"
-                                                name="is_active"
-                                                className="form-check-input"
-                                                id="edit_is_active"
-                                                checked={editFormData.is_active}
-                                                onChange={handleEditInputChange}
-                                            />
-                                            <label
-                                                className="form-check-label"
-                                                htmlFor="edit_is_active"
-                                            >
-                                                Đang kinh doanh
-                                            </label>
-                                        </div>
-                                    </div>
 
                                     <div className="col-12">
                                         <button
@@ -663,6 +729,24 @@ function Admin() {
                         </div>
                     )}
 
+                    <div className="mb-3">
+                        <label className="form-label" htmlFor="admin-product-search">
+                            Tìm trong danh sách sản phẩm
+                        </label>
+                        <input
+                            id="admin-product-search"
+                            className="form-control"
+                            type="search"
+                            placeholder="Nhập tên hoặc danh mục sản phẩm..."
+                            value={productSearch}
+                            onChange={(event) => {
+                                setProductSearch(event.target.value);
+                                setPage(1);
+                            }}
+                        />
+                    </div>
+
+                    <div className="admin-product-table-frame">
                     {loading && (
                         <div className="text-center py-4">
                             <div
@@ -687,16 +771,21 @@ function Admin() {
 
                     {!loading && !error && (
                         products.length > 0 ? (
-                            <div className="table-responsive">
-                                <table className="table table-bordered table-hover align-middle mb-0">
+                            <div className="admin-product-table-scroll">
+                                <table className="table table-bordered table-hover align-middle mb-0 admin-product-table">
+                                    <colgroup>
+                                        <col style={{ width: '6%' }} />
+                                        <col style={{ width: '33%' }} />
+                                        <col style={{ width: '19%' }} />
+                                        <col style={{ width: '17%' }} />
+                                        <col style={{ width: '25%' }} />
+                                    </colgroup>
                                     <thead className="table-light">
                                         <tr>
                                             <th>STT</th>
                                             <th>Tên sản phẩm</th>
-                                            <th>Giá</th>
                                             <th>Danh mục</th>
-                                            <th>Tồn kho</th>
-                                            <th>Trạng thái</th>
+                                            <th>Hãng</th>
                                             <th>Thao tác</th>
                                         </tr>
                                     </thead>
@@ -704,30 +793,13 @@ function Admin() {
                                     <tbody>
                                         {products.map((product, index) => (
                                             <tr key={product.id}>
-                                                <td>{index + 1}</td>
+                                                <td>{(displayedPage - 1) * PAGE_SIZE + index + 1}</td>
 
                                                 <td>{product.name}</td>
 
-                                                <td>
-                                                    {formatPrice(product.price)}
-                                                </td>
 
-                                                <td>{product.category_id}</td>
-
-                                                <td>{product.stock}</td>
-
-                                                {/* Cột Trạng thái */}
-                                                <td>
-                                                    {product.is_active ? (
-                                                        <span className="badge bg-success">
-                                                            Đang hoạt động
-                                                        </span>
-                                                    ) : (
-                                                        <span className="badge bg-secondary">
-                                                            Ngừng hoạt động
-                                                        </span>
-                                                    )}
-                                                </td>
+                                                <td>{categoryName(product.category_id)}</td>
+                                                <td>{product.brand || '—'}</td>
 
                                                 {/* Cột Thao tác */}
                                                 <td>
@@ -740,7 +812,7 @@ function Admin() {
                                                         </button>
 
                                                         <button
-                                                            className="btn btn-danger btn-sm"
+                                                            className="btn btn-danger btn-sm delete-button"
                                                             onClick={() => handleDeleteProduct(product)}
                                                         >
                                                             Xóa
@@ -754,11 +826,25 @@ function Admin() {
                             </div>
                         ) : (
                             <div className="alert alert-info mb-0">
-                                Chưa có sản phẩm nào.
+                                {productSearch.trim()
+                                    ? 'Không tìm thấy sản phẩm phù hợp.'
+                                    : 'Chưa có sản phẩm nào.'}
                             </div>
                         )
                     )}
+                    </div>
+                    {!loading && !error && total > 0 && (
+                        <nav className="d-flex flex-wrap justify-content-center align-items-center gap-2 mt-4" aria-label="Phân trang sản phẩm">
+                            {displayedPage > 1 && <button type="button" className="btn btn-outline-secondary" onClick={() => setPage(1)}>Trang đầu</button>}
+                            <button type="button" className="btn btn-outline-secondary" disabled={displayedPage <= 1} onClick={() => setPage(displayedPage - 1)}>Quay lại trang</button>
+                            <span className="px-3 fw-semibold" aria-current="page">Trang {displayedPage} / {totalPages}</span>
+                            <button type="button" className="btn btn-outline-secondary" disabled={displayedPage >= totalPages} onClick={() => setPage(displayedPage + 1)}>Trang tiếp theo</button>
+                            {displayedPage < totalPages && <button type="button" className="btn btn-outline-secondary" onClick={() => setPage(totalPages)}>Trang cuối</button>}
+                        </nav>
+                    )}
                 </div>
+            </div>}
+                </section>
             </div>
         </div>
     );

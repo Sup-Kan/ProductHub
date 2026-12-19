@@ -1,16 +1,12 @@
 # Dữ liệu mẫu
 
-| File | Vai trò |
-|------|---------|
-| `products.json` | Dữ liệu sản phẩm mẫu thật, nhập vào Firestore bằng `backend/scripts/seed_firestore.py` |
-| `products.example.json` | Ví dụ ngắn về định dạng, dùng để thử script (`--file`) |
-
 ## Định dạng
 
 Mỗi phần tử là một sản phẩm. Các trường khớp với backend (`backend/app/product_service.py`):
 
 | Trường | Bắt buộc | Kiểu |
 |--------|----------|------|
+
 | `name` | có | chuỗi, không rỗng |
 | `price` | có | số >= 0 |
 | `category_id` | có | chuỗi: `phone`, `laptop` hoặc `accessories` |
@@ -20,7 +16,7 @@ Mỗi phần tử là một sản phẩm. Các trường khớp với backend (`
 | `id` | không | ID tài liệu. Nếu thiếu, script tạo từ tên sản phẩm. ID ổn định nên chạy lại không tạo bản ghi trùng |
 | `created_at`, `updated_at` | không | chuỗi ISO 8601, nếu thiếu sẽ dùng thời gian máy chủ |
 
-Collection `categories` **không** được dùng: danh mục được khai báo trong `frontend/src/constants/categories.js`.
+Ba danh mục mặc định là `phone`, `laptop` và `accessories`. Danh mục thêm từ trang quản trị được lưu trong collection `categories` của Firestore.
 
 ## Tạo `products.json` từ Firebase của bạn
 

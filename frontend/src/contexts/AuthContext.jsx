@@ -7,6 +7,7 @@ import {
 
 import {
     onAuthStateChanged,
+    createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
     signOut,
 } from 'firebase/auth';
@@ -66,6 +67,8 @@ export function AuthProvider({ children }) {
         return signOut(auth);
     };
 
+    const register = (email, password) => createUserWithEmailAndPassword(auth, email, password);
+
     const getIdToken = async () => {
         if (!auth.currentUser) {
         throw new Error('Người dùng chưa đăng nhập');
@@ -79,6 +82,7 @@ export function AuthProvider({ children }) {
         isAdmin,
         loading,
         login,
+        register,
         logout,
         getIdToken,
     };

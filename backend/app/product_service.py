@@ -1,5 +1,8 @@
 
 from datetime import datetime, timezone
+import json
+from pathlib import Path
+import unicodedata
 
 from google.cloud import firestore
 
@@ -37,6 +40,16 @@ def create_product(db, product_data):
     if isinstance(product_data["stock"], bool) or not isinstance(product_data["stock"], int) or product_data["stock"] < 0:
         raise ValueError("Số lượng tồn kho phải là số nguyên không âm")
 
+    if "specifications" in product_data and not isinstance(product_data["specifications"], str):
+        raise ValueError("Thông số kỹ thuật phải là chuỗi")
+    if "introduction" in product_data and not isinstance(product_data["introduction"], str):
+        raise ValueError("Giới thiệu sản phẩm phải là chuỗi")
+    if "brand" in product_data and not isinstance(product_data["brand"], str):
+        raise ValueError("Tên hãng phải là chuỗi")
+    for field in ("reference_url", "reference_note"):
+        if field in product_data and not isinstance(product_data[field], str):
+            raise ValueError(f"Trường {field} phải là chuỗi")
+
     # Chuẩn hóa dữ liệu
     product_data = product_data.copy()
     product_data["name"] = product_data["name"].strip()
@@ -51,6 +64,28 @@ def create_product(db, product_data):
     doc_ref.set(product_data)
 
     return doc_ref.id
+
+def add_sample_metadata(products):
+    """Bổ sung hãng và liên kết mẫu cho sản phẩm chưa lưu các trường này."""
+    missing = [product for product in products if not product.get("reference_url") or "brand" not in product]
+    if not missing:
+        return products
+    products_file = Path(__file__).resolve().parents[2] / "database" / "products.json"
+    try:
+        with products_file.open(encoding="utf-8-sig") as handle:
+            samples = {item["id"]: item for item in json.load(handle)}
+        for product in missing:
+            sample = samples.get(product.get("id"), {})
+            if not product.get("reference_url") and sample.get("reference_url"):
+                product["reference_url"] = sample["reference_url"]
+                if sample.get("reference_note"):
+                    product["reference_note"] = sample["reference_note"]
+            if "brand" not in product and "brand" in sample:
+                product["brand"] = sample["brand"]
+    except (OSError, ValueError, TypeError, KeyError):
+        pass
+    return products
+
 
 def get_all_products(db):
     """
@@ -72,7 +107,44 @@ def get_all_products(db):
         product["id"] = doc.id
         products.append(product)
 
-    return products
+    return add_sample_metadata(products)
+
+
+def normalize_product_search(value):
+    text = unicodedata.normalize("NFD", str(value or "").replace("đ", "d").replace("Đ", "D"))
+    return "".join(char for char in text if not unicodedata.combining(char)).lower()
+
+
+def get_products_page(db, page, page_size, search="", category_labels=None):
+    """Trả về một trang sản phẩm và tổng số kết quả."""
+    query = db.collection("products").order_by("__name__")
+    term = normalize_product_search(search.strip())
+    if term:
+        labels = category_labels if category_labels is not None else {
+            "phone": "Điện thoại", "laptop": "Laptop", "accessories": "Phụ kiện"
+        }
+        matches = []
+        for doc in query.stream():
+            product = doc.to_dict()
+            category = product.get("category_id")
+            if any(term in normalize_product_search(value)
+                   for value in (product.get("name"), category, labels.get(category))):
+                product["id"] = doc.id
+                matches.append(product)
+        total = len(matches)
+        page = min(page, max(1, (total + page_size - 1) // page_size))
+        start = (page - 1) * page_size
+        return add_sample_metadata(matches[start:start + page_size]), total, page
+
+    total = query.count().get()[0][0].value
+    page = min(page, max(1, (total + page_size - 1) // page_size))
+    docs = query.offset((page - 1) * page_size).limit(page_size).stream()
+    products = []
+    for doc in docs:
+        product = doc.to_dict()
+        product["id"] = doc.id
+        products.append(product)
+    return add_sample_metadata(products), total, page
 
 def get_product_by_id(db, product_id):
     """
@@ -96,7 +168,7 @@ def get_product_by_id(db, product_id):
     product = doc.to_dict()
     product["id"] = doc.id
 
-    return product
+    return add_sample_metadata([product])[0]
 
 def update_product(db, product_id, update_data):
     """
@@ -120,6 +192,11 @@ def update_product(db, product_id, update_data):
         "price",
         "category_id",
         "description",
+        "brand",
+        "introduction",
+        "specifications",
+        "reference_url",
+        "reference_note",
         "image_url",
         "stock",
         "is_active"
@@ -134,6 +211,16 @@ def update_product(db, product_id, update_data):
             raise ValueError("Tên sản phẩm phải là chuỗi")
         if not update_data["name"].strip():
             raise ValueError("Tên sản phẩm không được để trống")
+
+    if "specifications" in update_data and not isinstance(update_data["specifications"], str):
+        raise ValueError("Thông số kỹ thuật phải là chuỗi")
+    if "introduction" in update_data and not isinstance(update_data["introduction"], str):
+        raise ValueError("Giới thiệu sản phẩm phải là chuỗi")
+    if "brand" in update_data and not isinstance(update_data["brand"], str):
+        raise ValueError("Tên hãng phải là chuỗi")
+    for field in ("reference_url", "reference_note"):
+        if field in update_data and not isinstance(update_data[field], str):
+            raise ValueError(f"Trường {field} phải là chuỗi")
 
     if "price" in update_data:
         price = update_data["price"]

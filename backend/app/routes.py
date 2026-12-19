@@ -2,11 +2,13 @@ from flask import Blueprint, jsonify, request
 
 from .auth_middleware import admin_required
 from .firebase_config import initialize_firebase
+from .category_service import create_category, delete_category, get_categories, rename_category
 
 from .product_service import (
     create_product,
     delete_product,
     get_all_products,
+    get_products_page,
     get_product_by_id,
     update_product
 )
@@ -25,7 +27,24 @@ def list_products():
         # Kết nối Firestore
         db = initialize_firebase()
 
-        # Lấy danh sách sản phẩm
+        if "page" in request.args:
+            try:
+                page = int(request.args["page"])
+                if page < 1:
+                    raise ValueError
+            except ValueError:
+                return jsonify({"success": False, "message": "Số trang không hợp lệ."}), 400
+            page_size = 10
+            search = request.args.get("search", "")
+            labels = {item["id"]: item["name"] for item in get_categories(db)} if search.strip() else None
+            products, total, page = get_products_page(db, page, page_size, search, labels)
+            return jsonify({
+                "success": True, "data": products, "total": total,
+                "page": page, "page_size": page_size,
+                "total_pages": max(1, (total + page_size - 1) // page_size)
+            }), 200
+
+        # Các trang khác vẫn lấy danh sách đầy đủ.
         products = get_all_products(db)
 
         # Trả kết quả JSON
@@ -40,6 +59,48 @@ def list_products():
             "success": False,
             "message": "Không thể lấy danh sách sản phẩm"
         }), 500
+
+
+@product_bp.route("/api/categories", methods=["GET"])
+def list_categories():
+    try:
+        return jsonify({"success": True, "data": get_categories(initialize_firebase())}), 200
+    except Exception:
+        return jsonify({"success": False, "message": "Không thể tải danh mục."}), 500
+
+
+@product_bp.route("/api/categories", methods=["POST"])
+@admin_required
+def add_category():
+    try:
+        data = request.get_json(silent=True) or {}
+        if not isinstance(data, dict):
+            raise ValueError("Dữ liệu danh mục không hợp lệ.")
+        category = create_category(initialize_firebase(), data.get("name"))
+        return jsonify({"success": True, "data": category}), 201
+    except ValueError as exc:
+        return jsonify({"success": False, "message": str(exc)}), 400
+    except Exception:
+        return jsonify({"success": False, "message": "Không thể thêm danh mục."}), 500
+
+
+@product_bp.route("/api/categories/<category_id>", methods=["PUT", "DELETE"])
+@admin_required
+def manage_category(category_id):
+    try:
+        db = initialize_firebase()
+        if request.method == "DELETE":
+            delete_category(db, category_id)
+            return jsonify({"success": True}), 200
+        data = request.get_json(silent=True) or {}
+        if not isinstance(data, dict):
+            raise ValueError("Dữ liệu danh mục không hợp lệ.")
+        category = rename_category(db, category_id, data.get("name"))
+        return jsonify({"success": True, "data": category}), 200
+    except ValueError as exc:
+        return jsonify({"success": False, "message": str(exc)}), 400
+    except Exception:
+        return jsonify({"success": False, "message": "Không thể cập nhật danh mục."}), 500
 
 @product_bp.route("/api/products/<product_id>", methods=["GET"])
 def detail_product(product_id):
