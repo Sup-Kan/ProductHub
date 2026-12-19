@@ -2,14 +2,6 @@
 
 Ứng dụng khám phá và quản lý sản phẩm xây dựng bằng React (Vite), Flask và Firebase.
 
-Mỗi người clone mã nguồn, **tự tạo Firebase Project của riêng mình** và cấu hình kết nối riêng. Hai Firebase Project không chia sẻ dữ liệu hay tài khoản với nhau.
-
-```
-GitHub (mã nguồn + dữ liệu mẫu)
-   ├── Người A  ->  Firebase A  (Firestore A, Auth A, Admin A)
-   └── Người B  ->  Firebase B  (Firestore B, Auth B, Admin B)
-```
-
 ## Yêu cầu
 
 - Git
