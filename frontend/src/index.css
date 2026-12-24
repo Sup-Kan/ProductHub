@@ -2587,3 +2587,21 @@ p {
 }
 .comment-list time { margin-left: 12px; }
 .comment-list article p { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.admin-product-table th:last-child,
+.admin-product-table td:last-child {
+  width: 170px;
+  min-width: 170px;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.admin-product-table td:last-child .d-flex {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.admin-product-table td:last-child .btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}

@@ -1,3 +1,4 @@
+import PageSelector from '../components/PageSelector';
 
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -143,6 +144,24 @@ function Admin() {
             ...prev,
             [name]: type === 'checkbox' ? checked : value
         }));
+    };
+
+    const [visibilitySaving, setVisibilitySaving] = useState(null);
+
+    const handleVisibilityChange = async (product, isActive) => {
+        setVisibilitySaving(product.id);
+        setError('');
+        try {
+            const result = await updateProduct(product.id, { is_active: isActive });
+            if (!result.success) throw new Error(result.message || 'Không thể cập nhật trạng thái.');
+            setProducts((previous) => previous.map((item) =>
+                item.id === product.id ? { ...item, is_active: isActive } : item
+            ));
+        } catch (err) {
+            setError(err.response?.data?.message || err.message || 'Không thể cập nhật trạng thái.');
+        } finally {
+            setVisibilitySaving(null);
+        }
     };
 
     const handleCreateProduct = async (event) => {
@@ -775,10 +794,11 @@ function Admin() {
                                 <table className="table table-bordered table-hover align-middle mb-0 admin-product-table">
                                     <colgroup>
                                         <col style={{ width: '6%' }} />
-                                        <col style={{ width: '33%' }} />
-                                        <col style={{ width: '19%' }} />
+                                        <col style={{ width: '29%' }} />
                                         <col style={{ width: '17%' }} />
-                                        <col style={{ width: '25%' }} />
+                                        <col style={{ width: '14%' }} />
+                                        <col style={{ width: '12%' }} />
+                                        <col style={{ width: '22%' }} />
                                     </colgroup>
                                     <thead className="table-light">
                                         <tr>
@@ -786,6 +806,7 @@ function Admin() {
                                             <th>Tên sản phẩm</th>
                                             <th>Danh mục</th>
                                             <th>Hãng</th>
+                                            <th>Hiển thị</th>
                                             <th>Thao tác</th>
                                         </tr>
                                     </thead>
@@ -800,6 +821,14 @@ function Admin() {
 
                                                 <td>{categoryName(product.category_id)}</td>
                                                 <td>{product.brand || '—'}</td>
+
+                                                <td>
+                                                    <input type="checkbox" className="form-check-input"
+                                                        aria-label={`Hiển thị ${product.name}`}
+                                                        checked={product.is_active !== false}
+                                                        disabled={visibilitySaving !== null}
+                                                        onChange={(event) => handleVisibilityChange(product, event.target.checked)} />
+                                                </td>
 
                                                 {/* Cột Thao tác */}
                                                 <td>
@@ -836,9 +865,11 @@ function Admin() {
                     {!loading && !error && total > 0 && (
                         <nav className="d-flex flex-wrap justify-content-center align-items-center gap-2 mt-4" aria-label="Phân trang sản phẩm">
                             {displayedPage > 1 && <button type="button" className="btn btn-outline-secondary" onClick={() => setPage(1)}>Trang đầu</button>}
-                            <button type="button" className="btn btn-outline-secondary" disabled={displayedPage <= 1} onClick={() => setPage(displayedPage - 1)}>Quay lại trang</button>
-                            <span className="px-3 fw-semibold" aria-current="page">Trang {displayedPage} / {totalPages}</span>
-                            <button type="button" className="btn btn-outline-secondary" disabled={displayedPage >= totalPages} onClick={() => setPage(displayedPage + 1)}>Trang tiếp theo</button>
+                            {displayedPage > 1 && <button type="button" className="btn btn-outline-secondary" onClick={() => setPage(displayedPage - 1)}>← Trang trước</button>}
+                            
+                            <PageSelector key={displayedPage} currentPage={displayedPage} totalPages={totalPages} onPageChange={setPage} />
+                            {displayedPage < totalPages && <button type="button" className="btn btn-outline-secondary" onClick={() => setPage(displayedPage + 1)}>Trang tiếp theo →</button>}
+                            
                             {displayedPage < totalPages && <button type="button" className="btn btn-outline-secondary" onClick={() => setPage(totalPages)}>Trang cuối</button>}
                         </nav>
                     )}

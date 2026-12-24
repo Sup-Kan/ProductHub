@@ -1,3 +1,4 @@
+import PageSelector from '../components/PageSelector';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import ProductList from '../components/ProductList';
@@ -62,8 +63,6 @@ function Products() {
     setParams(next);
     resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
-  const pageNumbers = [...new Set([1, currentPage - 1, currentPage, currentPage + 1, totalPages])]
-    .filter((number) => number >= 1 && number <= totalPages).sort((a, b) => a - b);
 
   return (
     <div className="catalog-page">
@@ -102,18 +101,15 @@ function Products() {
           {!loading && !error && (visibleProducts.length
             ? <ProductList products={visibleProducts} />
             : <div className="empty-note">Không tìm thấy sản phẩm phù hợp. Hãy thử thay đổi từ khóa hoặc danh mục.</div>)}
-          {!loading && !error && totalPages > 1 && (
+          {!loading && !error && filteredProducts.length > 0 && (
             <nav className="catalog-pagination" aria-label="Phân trang sản phẩm">
-              <button type="button" disabled={currentPage === 1} onClick={() => goToPage(currentPage - 1)}>← Trước</button>
-              {pageNumbers.map((number, index) => (
-                <span className="catalog-page-number" key={number}>
-                  {index > 0 && number - pageNumbers[index - 1] > 1 && <span aria-hidden="true">…</span>}
-                  <button type="button" aria-label={`Trang ${number}`}
-                    aria-current={number === currentPage ? 'page' : undefined}
-                    onClick={() => goToPage(number)}>{number}</button>
-                </span>
-              ))}
-              <button type="button" disabled={currentPage === totalPages} onClick={() => goToPage(currentPage + 1)}>Sau →</button>
+              {currentPage > 1 && <button type="button" onClick={() => goToPage(1)}>Trang đầu</button>}
+              {currentPage > 1 && <button type="button" onClick={() => goToPage(currentPage - 1)}>← Trang trước</button>}
+              
+              <PageSelector key={currentPage} currentPage={currentPage} totalPages={totalPages} onPageChange={goToPage} />
+              {currentPage < totalPages && <button type="button" onClick={() => goToPage(currentPage + 1)}>Trang tiếp theo →</button>}
+              
+              {currentPage < totalPages && <button type="button" onClick={() => goToPage(totalPages)}>Trang cuối</button>}
             </nav>
           )}
         </section>

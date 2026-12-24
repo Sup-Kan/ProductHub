@@ -111,6 +111,7 @@ def get_all_products(db):
 
 
 def normalize_product_search(value):
+    # NFD: Next-Fit-Decreasing 
     text = unicodedata.normalize("NFD", str(value or "").replace("đ", "d").replace("Đ", "D"))
     return "".join(char for char in text if not unicodedata.combining(char)).lower()
 
