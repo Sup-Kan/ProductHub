@@ -140,7 +140,7 @@ Mở **http://localhost:5173** (dùng đúng `localhost`, không dùng `127.0.0.
 
 | Triệu chứng | Nguyên nhân thường gặp |
 |-------------|------------------------|
-| `Chưa khai báo FIREBASE_CREDENTIALS` / `Không tìm thấy Service Account` | Chưa tạo `backend/.env` hoặc đường dẫn sai. Dùng đường dẫn tuyệt đối |
+| Chưa khai báo `FIREBASE_CREDENTIALS` / Không tìm thấy Service Account | Chưa tạo `backend/.env` hoặc đường dẫn sai. Dùng đường dẫn tuyệt đối |
 | `auth/invalid-api-key` ở trình duyệt | Chưa điền `frontend/.env`. Sau khi sửa phải khởi động lại `npm run dev` |
 | Lỗi CORS | Đang mở `127.0.0.1:5173` thay vì `localhost:5173` |
 | Danh sách sản phẩm trống | Chưa chạy `seed_firestore.py`, hoặc sản phẩm có `is_active = false` |
