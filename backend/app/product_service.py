@@ -1,3 +1,4 @@
+# Xử lý dữ liệu sản phẩm trong Firestore, gồm tìm kiếm, phân trang và cập nhật.
 
 from datetime import datetime, timezone
 import json
@@ -6,6 +7,7 @@ import unicodedata
 
 from google.cloud import firestore
 
+# Kiểm tra và lưu sản phẩm mới vào Firestore.
 def create_product(db, product_data):
     """
     Thêm sản phẩm mới vào collection products.
@@ -19,6 +21,7 @@ def create_product(db, product_data):
     """
 
     # Kiểm tra các trường bắt buộc
+    # Xác định các trường bắt buộc của sản phẩm mới.
     required_fields = [
         "name",
         "price",
@@ -65,6 +68,7 @@ def create_product(db, product_data):
 
     return doc_ref.id
 
+# Bổ sung thông tin mẫu cho sản phẩm còn thiếu dữ liệu.
 def add_sample_metadata(products):
     """Bổ sung hãng và liên kết mẫu cho sản phẩm chưa lưu các trường này."""
     missing = [product for product in products if not product.get("reference_url") or "brand" not in product]
@@ -87,6 +91,7 @@ def add_sample_metadata(products):
     return products
 
 
+# Lấy toàn bộ sản phẩm từ Firestore.
 def get_all_products(db):
     """
     Lấy danh sách tất cả sản phẩm từ collection products.
@@ -110,12 +115,15 @@ def get_all_products(db):
     return add_sample_metadata(products)
 
 
+# Chuẩn hóa chuỗi để tìm kiếm không dấu.
 def normalize_product_search(value):
     # NFD: Next-Fit-Decreasing 
     text = unicodedata.normalize("NFD", str(value or "").replace("đ", "d").replace("Đ", "D"))
     return "".join(char for char in text if not unicodedata.combining(char)).lower()
 
 
+# Tính phạm vi trang và lọc kết quả theo từ khóa tìm kiếm.
+# Lọc sản phẩm và lấy dữ liệu của một trang.
 def get_products_page(db, page, page_size, search="", category_labels=None):
     """Trả về một trang sản phẩm và tổng số kết quả."""
     query = db.collection("products").order_by("__name__")
@@ -147,6 +155,7 @@ def get_products_page(db, page, page_size, search="", category_labels=None):
         products.append(product)
     return add_sample_metadata(products), total, page
 
+# Lấy chi tiết sản phẩm theo ID.
 def get_product_by_id(db, product_id):
     """
     Lấy thông tin chi tiết một sản phẩm theo Document ID.
@@ -171,6 +180,12 @@ def get_product_by_id(db, product_id):
 
     return add_sample_metadata([product])[0]
 
+# Kiểm tra các trường cập nhật trước khi ghi vào Firestore.
+# Kiểm tra và cập nhật các trường sản phẩm.
+# Luồng cập nhật sản phẩm
+# 1. Kiểm tra các trường và giá trị được gửi lên.
+# 2. Chuẩn hóa dữ liệu và đặt thời gian cập nhật.
+# 3. Tìm tài liệu theo ID rồi ghi thay đổi nếu sản phẩm tồn tại.
 def update_product(db, product_id, update_data):
     """
     Cập nhật thông tin sản phẩm theo Document ID.
@@ -207,6 +222,7 @@ def update_product(db, product_id, update_data):
         if field not in allowed_fields:
             raise ValueError(f"Trường không được phép cập nhật: {field}")
 
+    # Kiểm tra kiểu và giá trị của các trường được gửi lên.
     if "name" in update_data:
         if not isinstance(update_data["name"], str):
             raise ValueError("Tên sản phẩm phải là chuỗi")
@@ -241,6 +257,7 @@ def update_product(db, product_id, update_data):
         if not isinstance(update_data["is_active"], bool):
             raise ValueError("Trạng thái sản phẩm phải là boolean")
 
+    # Chuẩn bị dữ liệu và thời gian cập nhật trước khi lưu.
     update_data = update_data.copy()
 
     if "name" in update_data:
@@ -257,6 +274,7 @@ def update_product(db, product_id, update_data):
 
     return True
 
+# Xóa sản phẩm theo ID.
 def delete_product(db, product_id):
     """
     Xóa sản phẩm theo Document ID.

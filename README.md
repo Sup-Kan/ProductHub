@@ -161,6 +161,20 @@ ProductHub/
 │   ├── .env.example
 │   └── requirements.txt
 ├── frontend/                 # React + Vite
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── admin/        # Quản lý danh mục, sản phẩm và biểu mẫu
+│   │   │   ├── products/     # Thẻ, danh sách và bình luận sản phẩm
+│   │   │   ├── cart/         # Nút thêm vào giỏ
+│   │   │   ├── auth/         # Thành phần đăng nhập và điều hướng
+│   │   │   ├── layout/       # Đầu trang và chân trang
+│   │   │   ├── library/      # Thao tác thư viện cá nhân
+│   │   │   └── shared/       # Ô bảng, phân trang và hộp thoại dùng lại
+│   │   ├── contexts/         # Trạng thái dùng chung
+│   │   ├── pages/            # Các trang
+│   │   ├── services/         # Gọi API
+│   │   ├── styles/           # CSS theo chức năng
+│   │   └── index.css         # Nạp các tệp CSS
 │   └── .env.example
 ├── database/                 # products.json (dữ liệu mẫu), products.example.json
 ├── firestore.rules           # Security Rules (khóa truy cập trực tiếp)

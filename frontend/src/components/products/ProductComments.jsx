@@ -1,6 +1,7 @@
+// Hiển thị và quản lý phần bình luận của sản phẩm.
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../../contexts/AuthContext';
 
 function ProductComments({ productId }) {
   const { user } = useAuth();

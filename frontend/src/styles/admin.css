@@ -1,0 +1,62 @@
+/* Hướng dẫn CSS
+Giao diện quản trị danh mục và sản phẩm.
+admin-product-table định dạng bảng sản phẩm, category-table định dạng bảng danh mục.
+Khi thêm cột, kiểm tra chiều rộng bảng và quy tắc cho nút ở cột cuối.
+
+Cú pháp cơ bản
+.selector {
+  property: value;
+}
+*/
+
+.admin-page,
+.container {
+  color: var(--ink);
+}
+.admin-page h1,
+.container h1 {
+  font-family: var(--serif);
+}
+.admin-page .card,
+.container .card {
+  border: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none !important;
+}
+.admin-page .card-header,
+.container .card-header {
+  background: #292c25 !important;
+  color: #fff !important;
+  border-radius: 0;
+}
+.admin-page .btn-primary,
+.container .btn-primary {
+  background: #292c25;
+  border-color: #292c25;
+}
+.admin-page .btn-primary:hover,
+.container .btn-primary:hover {
+  background: #777c5a;
+  border-color: #777c5a;
+}
+.admin-page .table {
+  font-size: 13px;
+}
+.admin-page .table th {
+  font: 12px var(--mono);
+  letter-spacing: 0.06em;
+  color: #777c5a;
+}
+.form-control,
+.form-select {
+  border-radius: 0;
+  border-color: #d5d7ce;
+  font-size: 13px;
+}
+.form-control:focus,
+.form-select:focus {
+  border-color: #777c5a;
+  box-shadow: 0 0 0 0.15rem #777c5a22;
+}
+.category-table .form-check { padding-left: 0; margin: 0; }
+.category-table .form-check-input { float: none; margin: 0; }

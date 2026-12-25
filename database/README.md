@@ -6,7 +6,6 @@ Mỗi phần tử là một sản phẩm. Các trường khớp với backend (`
 
 | Trường | Bắt buộc | Kiểu |
 |--------|----------|------|
-
 | `name` | có | chuỗi, không rỗng |
 | `price` | có | số >= 0 |
 | `category_id` | có | chuỗi: `phone`, `laptop` hoặc `accessories` |

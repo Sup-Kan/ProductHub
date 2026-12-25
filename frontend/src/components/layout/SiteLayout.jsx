@@ -1,9 +1,11 @@
+// Thanh điều hướng và chân trang dùng chung của cửa hàng.
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
-import { useCategories } from '../contexts/CategoryContext';
-import LogoutButton from './LogoutButton';
+import { useAuth } from '../../contexts/AuthContext';
+import { useCategories } from '../../contexts/CategoryContext';
+import LogoutButton from '../auth/LogoutButton';
 
+// Hiển thị biểu tượng tài khoản.
 function AccountIcon({ add = false }) {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -15,6 +17,7 @@ function AccountIcon({ add = false }) {
   );
 }
 
+// Hiển thị thanh điều hướng và tìm kiếm.
 export function SiteHeader() {
   const { categories } = useCategories();
   const navItems = [
@@ -34,6 +37,7 @@ export function SiteHeader() {
   const navigate = useNavigate();
   const { user, isAdmin, logout } = useAuth();
 
+  // Chuyển đến cửa hàng với từ khóa tìm kiếm.
   const submitSearch = (event) => {
     event.preventDefault();
     const query = search.trim();
@@ -91,6 +95,7 @@ export function SiteHeader() {
   );
 }
 
+// Hiển thị chân trang và liên kết.
 export function SiteFooter() {
   const { categories } = useCategories();
   return (

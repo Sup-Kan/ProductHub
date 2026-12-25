@@ -1,3 +1,4 @@
+# Đọc dữ liệu mẫu, chuẩn bị tài liệu và nhập vào Firestore theo tùy chọn dòng lệnh.
 """Nhập dữ liệu mẫu (database/products.json) vào Firestore của CHÍNH BẠN.
 
 Script chỉ dùng Firebase Project nằm trong file Service Account mà bạn khai báo
@@ -51,6 +52,7 @@ SPEC_LABELS = {
 }
 
 
+# Chuyển văn bản thành chuỗi dùng làm ID.
 def slugify(text):
     """'Điện thoại Samsung S26' -> 'dien-thoai-samsung-s26' (ổn định giữa các lần chạy)."""
     text = text.replace("đ", "d").replace("Đ", "D")
@@ -59,6 +61,7 @@ def slugify(text):
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
 
+# Tạo ID ổn định cho sản phẩm mẫu.
 def doc_id_for(item):
     """ID tài liệu ổn định: dùng trường `id` nếu có, ngược lại tạo từ tên sản phẩm."""
     raw = item.get("id")
@@ -72,6 +75,7 @@ def doc_id_for(item):
     return doc_id
 
 
+# Đọc thời gian từ dữ liệu mẫu.
 def parse_timestamp(value):
     if isinstance(value, datetime):
         return value
@@ -83,6 +87,7 @@ def parse_timestamp(value):
     raise ValueError(f"Thời gian không hợp lệ: {value!r}")
 
 
+# Chuẩn bị dữ liệu sản phẩm để ghi vào Firestore.
 def build_document(item, server_timestamp):
     """Kiểm tra theo đúng quy tắc của backend và trả về (doc_id, dữ liệu, cảnh báo)."""
     if not isinstance(item, dict):
@@ -135,6 +140,7 @@ def build_document(item, server_timestamp):
     return doc_id, data, warnings
 
 
+# Đọc danh sách sản phẩm từ file JSON.
 def load_products(path):
     if not os.path.isfile(path):
         raise FileNotFoundError(
@@ -151,6 +157,7 @@ def load_products(path):
     return content
 
 
+# Chuẩn bị các tài liệu sản phẩm trước khi nhập.
 def prepare(items, server_timestamp):
     documents, warnings, seen = {}, [], set()
     for index, item in enumerate(items, start=1):
@@ -166,6 +173,7 @@ def prepare(items, server_timestamp):
     return documents, warnings
 
 
+# Đọc tùy chọn và chạy quá trình nhập dữ liệu.
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Nhập dữ liệu mẫu vào Firestore (không bao giờ xóa dữ liệu).")
     parser.add_argument("--file", default=DEFAULT_FILE, help="File JSON nguồn (mặc định: database/products.json)")
@@ -262,6 +270,7 @@ def main(argv=None):
     return 0
 
 
+# Lấy giá trị thời gian máy chủ.
 def _server_timestamp():
     from google.cloud import firestore
 

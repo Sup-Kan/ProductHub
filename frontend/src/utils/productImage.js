@@ -1,5 +1,7 @@
+// Chọn ảnh sản phẩm hoặc ảnh mặc định khi thiếu ảnh.
 export const PRODUCT_IMAGE_PLACEHOLDER = '/pictures/placeholders/product.svg';
 
+// Lấy ảnh sản phẩm hoặc ảnh mặc định.
 export function getProductImage(product) {
   const imageUrl = typeof product?.image_url === 'string' ? product.image_url.trim() : '';
 

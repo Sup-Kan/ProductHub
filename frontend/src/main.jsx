@@ -1,3 +1,4 @@
+// Điểm khởi chạy React và nạp các thiết lập dùng chung.
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 

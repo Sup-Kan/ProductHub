@@ -1,3 +1,4 @@
+// Chia sẻ trạng thái đăng nhập và quyền Admin giữa các thành phần.
 import {
     createContext,
     useContext,
@@ -16,6 +17,7 @@ import { auth } from '../firebase';
 
 const AuthContext = createContext(null);
 
+// Cung cấp trạng thái đăng nhập cho ứng dụng.
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
     const [isAdmin, setIsAdmin] = useState(false);
@@ -42,6 +44,7 @@ export function AuthProvider({ children }) {
         return unsubscribe;
     }, []);
 
+    // Đăng nhập bằng email và mật khẩu.
     const login = async (email, password) => {
     setLoading(true);
 
@@ -63,10 +66,12 @@ export function AuthProvider({ children }) {
     }
     };
 
+    // Đăng xuất khỏi Firebase.
     const logout = () => {
         return signOut(auth);
     };
 
+    // Tạo tài khoản bằng email và mật khẩu.
     const register = (email, password) => createUserWithEmailAndPassword(auth, email, password);
 
     const getIdToken = async () => {
@@ -94,6 +99,7 @@ export function AuthProvider({ children }) {
     );
 }
 
+// Đọc trạng thái và thao tác đăng nhập.
 export function useAuth() {
     return useContext(AuthContext);
 }

@@ -1,7 +1,8 @@
+// Trang chủ giới thiệu sản phẩm và dẫn người dùng đến các danh mục.
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getAllProducts, isPublicProduct } from "../services/productService";
-import ProductList from "../components/ProductList";
+import ProductList from "../components/products/ProductList";
 import { useCategories } from "../contexts/CategoryContext";
 
 function Home() {

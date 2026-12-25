@@ -1,6 +1,7 @@
+// Thẻ hiển thị thông tin tóm tắt của một sản phẩm.
 import { Link } from 'react-router-dom';
-import { getProductImage, PRODUCT_IMAGE_PLACEHOLDER } from '../utils/productImage';
-import { useCategories } from '../contexts/CategoryContext';
+import { getProductImage, PRODUCT_IMAGE_PLACEHOLDER } from '../../utils/productImage';
+import { useCategories } from '../../contexts/CategoryContext';
 import FavoriteCount from './FavoriteCount';
 
 function ProductCard({ product }) {

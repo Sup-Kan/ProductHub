@@ -1,3 +1,4 @@
+// Quản lý giỏ hàng, số lượng và dữ liệu giỏ được lưu trên trình duyệt.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import { getPurchaseLimit, getStockLimit } from '../utils/cartLimits';
@@ -5,6 +6,7 @@ import { getPurchaseLimit, getStockLimit } from '../utils/cartLimits';
 const CartContext = createContext(null);
 const CART_STORAGE_KEY = 'producthub.cart.v1';
 
+// Đọc giỏ hàng đã lưu trên trình duyệt.
 function readStoredCart() {
   if (typeof window === 'undefined') return [];
 
@@ -32,6 +34,7 @@ function readStoredCart() {
   }
 }
 
+// Quản lý và lưu giỏ hàng dùng chung.
 export function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState(readStoredCart);
 
@@ -78,6 +81,7 @@ export function CartProvider({ children }) {
     return true;
   }, []);
 
+  // Cập nhật số lượng của một sản phẩm.
   const updateQuantity = useCallback((productId, requestedQuantity) => {
     const normalizedId = String(productId);
     const quantity = Math.floor(Number(requestedQuantity));
@@ -120,6 +124,7 @@ export function CartProvider({ children }) {
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 
+// Đọc giỏ hàng và các thao tác hiện tại.
 export function useCart() {
   const context = useContext(CartContext);
   if (!context) throw new Error('useCart phải được sử dụng bên trong CartProvider');

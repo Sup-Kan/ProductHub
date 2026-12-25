@@ -1,3 +1,5 @@
+from .category_service import set_category_active
+# Tiếp nhận yêu cầu HTTP, gọi hàm xử lý dữ liệu và trả kết quả JSON.
 from flask import Blueprint, jsonify, request
 
 from .auth_middleware import admin_required
@@ -15,9 +17,16 @@ from .product_service import (
 
 
 # Khởi tạo Blueprint quản lý sản phẩm
+# Luồng xử lý API
+# 1. Flask nhận yêu cầu tại route tương ứng.
+# 2. Route đọc tham số và gọi hàm xử lý sản phẩm hoặc danh mục.
+# 3. Hàm xử lý làm việc với Firestore và trả dữ liệu cho route.
+# 4. Route trả JSON cùng mã trạng thái để frontend hiển thị kết quả.
 product_bp = Blueprint("products", __name__)
 
+# Trả toàn bộ danh sách hoặc một trang kết quả theo tham số yêu cầu.
 @product_bp.route("/api/products", methods=["GET"])
+# Trả danh sách sản phẩm theo tham số tìm kiếm và phân trang.
 def list_products():
     """
     API lấy danh sách tất cả sản phẩm.
@@ -27,6 +36,7 @@ def list_products():
         # Kết nối Firestore
         db = initialize_firebase()
 
+        # Nếu có số trang, kiểm tra tham số và trả kết quả phân trang.
         if "page" in request.args:
             try:
                 page = int(request.args["page"])
@@ -62,6 +72,7 @@ def list_products():
 
 
 @product_bp.route("/api/categories", methods=["GET"])
+# Trả danh sách danh mục.
 def list_categories():
     try:
         return jsonify({"success": True, "data": get_categories(initialize_firebase())}), 200
@@ -71,6 +82,7 @@ def list_categories():
 
 @product_bp.route("/api/categories", methods=["POST"])
 @admin_required
+# Nhận tên và tạo danh mục.
 def add_category():
     try:
         data = request.get_json(silent=True) or {}
@@ -86,16 +98,21 @@ def add_category():
 
 @product_bp.route("/api/categories/<category_id>", methods=["PUT", "DELETE"])
 @admin_required
+# Xử lý đổi tên, trạng thái hoặc xóa danh mục.
 def manage_category(category_id):
     try:
         db = initialize_firebase()
+        # Xóa ngay khi nhận DELETE; các yêu cầu PUT cập nhật danh mục.
         if request.method == "DELETE":
             delete_category(db, category_id)
             return jsonify({"success": True}), 200
         data = request.get_json(silent=True) or {}
         if not isinstance(data, dict):
             raise ValueError("Dữ liệu danh mục không hợp lệ.")
-        category = rename_category(db, category_id, data.get("name"))
+        if "is_active" in data:
+            category = set_category_active(db, category_id, data["is_active"])
+        else:
+            category = rename_category(db, category_id, data.get("name"))
         return jsonify({"success": True, "data": category}), 200
     except ValueError as exc:
         return jsonify({"success": False, "message": str(exc)}), 400
@@ -103,6 +120,7 @@ def manage_category(category_id):
         return jsonify({"success": False, "message": "Không thể cập nhật danh mục."}), 500
 
 @product_bp.route("/api/products/<product_id>", methods=["GET"])
+# Trả chi tiết một sản phẩm.
 def detail_product(product_id):
     """
     API lấy thông tin chi tiết sản phẩm theo ID.
@@ -130,8 +148,10 @@ def detail_product(product_id):
             "message": "Không thể lấy thông tin sản phẩm"
         }), 500
 
+# Nhận dữ liệu sản phẩm mới và trả kết quả tạo cho frontend.
 @product_bp.route("/api/products", methods=["POST"])
 @admin_required
+# Nhận dữ liệu và tạo sản phẩm.
 def add_product():
     """
     API thêm sản phẩm mới.
@@ -173,6 +193,7 @@ def add_product():
 
 @product_bp.route("/api/products/<product_id>", methods=["PUT"])
 @admin_required
+# Cập nhật sản phẩm theo ID.
 def edit_product(product_id):
     """
     API cập nhật thông tin sản phẩm.
@@ -218,6 +239,7 @@ def edit_product(product_id):
 
 @product_bp.route("/api/products/<product_id>", methods=["DELETE"])
 @admin_required
+# Xóa sản phẩm theo ID.
 def remove_product(product_id):
     """
     API xóa sản phẩm.

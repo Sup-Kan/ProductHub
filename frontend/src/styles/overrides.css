@@ -1,0 +1,407 @@
+/* Hướng dẫn CSS
+Các quy tắc bổ sung và điều chỉnh giao diện ở những kích thước màn hình khác nhau.
+@media chỉ áp dụng khi điều kiện chiều rộng đúng.
+Đặt điều chỉnh cho màn hình nhỏ trong @media phù hợp và chú ý thứ tự nạp ở index.css.
+
+Cú pháp cơ bản
+.selector {
+  property: value;
+}
+*/
+
+@media (max-width: 900px) {
+  .site-header-inner {
+    padding: 0 22px;
+    gap: 18px;
+  }
+  .header-actions {
+    gap: 14px;
+  }
+  .main-nav-inner {
+    padding: 0 22px;
+    gap: 22px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .hero-inner {
+    padding: 65px 6%;
+    grid-template-columns: 1fr 1fr;
+  }
+  .hero-copy h1 {
+    font-size: 58px;
+  }
+  .hero-visual {
+    height: 330px;
+  }
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .catalog-content {
+    grid-template-columns: 180px 1fr;
+    gap: 28px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .catalog-results .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .footer-inner {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .intro-strip,
+  .featured-section,
+  .category-section,
+  .faq-section,
+  .contact-band {
+    padding-left: 26px;
+    padding-right: 26px;
+  }
+}
+@media (max-width: 640px) {
+  .announcement-bar {
+    font-size: 12px;
+  }
+  .site-header-inner {
+    height: auto;
+    min-height: 82px;
+    flex-wrap: wrap;
+    padding: 12px 18px;
+    gap: 12px;
+  }
+  .brand-lockup {
+    width: 90px;
+    flex-basis: 90px;
+  }
+  .brand-lockup img {
+    max-height: 48px;
+  }
+  .header-actions {
+    margin-left: auto;
+  }
+  .header-search {
+    order: 3;
+    flex-basis: 100%;
+    max-width: none;
+    height: 40px;
+  }
+  .main-nav-inner {
+    height: 42px;
+    padding: 0 18px;
+    gap: 22px;
+  }
+  .nav-link {
+    font-size: 12px;
+  }
+  .hero-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 58px 24px 30px;
+    gap: 5px;
+  }
+  .hero-copy h1 {
+    font-size: 58px;
+  }
+  .hero-copy > p {
+    font-size: 14px;
+  }
+  .hero-caption {
+    margin-top: 38px;
+  }
+  .hero-visual {
+    height: 260px;
+    margin-top: 5px;
+  }
+  .hero-visual img {
+    max-height: 220px;
+  }
+  .hero-product-glow {
+    width: 220px;
+    height: 220px;
+  }
+  .orbit-one {
+    width: 300px;
+    height: 190px;
+  }
+  .orbit-two {
+    width: 270px;
+    height: 230px;
+  }
+  .hero-bottom-line {
+    padding: 0 24px 18px;
+    font-size: 12px;
+  }
+  .intro-strip,
+  .featured-section,
+  .category-section,
+  .faq-section,
+  .contact-band {
+    padding: 65px 22px;
+  }
+  .intro-content {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    margin-top: 22px;
+  }
+  .intro-content h2,
+  .section-heading h2,
+  .category-heading h2,
+  .faq-section h2,
+  .contact-band h2 {
+    font-size: 42px;
+  }
+  .section-heading {
+    align-items: start;
+    gap: 18px;
+    flex-direction: column;
+  }
+  .product-grid {
+    gap: 22px 12px;
+  }
+  .product-image-wrap {
+    height: 190px;
+  }
+  .product-name {
+    font-size: 18px;
+    min-height: 40px;
+  }
+  .product-card-bottom strong {
+    font-size: 12px;
+  }
+  .category-heading {
+    display: block;
+  }
+  .category-heading p {
+    margin-top: 14px;
+  }
+  .category-grid {
+    grid-template-columns: 1fr;
+  }
+  .category-tile {
+    height: 220px;
+  }
+  .category-art {
+    font-size: 130px;
+  }
+  .manifesto-section {
+    padding: 75px 25px;
+  }
+  .manifesto-section h2 {
+    font-size: 66px;
+  }
+  .faq-section {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .faq-list summary {
+    font-size: 18px;
+  }
+  .contact-band {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 26px;
+  }
+  .footer-inner {
+    grid-template-columns: 1fr 1fr;
+    gap: 30px 20px;
+  }
+  .footer-brand {
+    grid-column: 1/-1;
+  }
+  .footer-bottom {
+    font-size: 12px;
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+  .catalog-hero {
+    padding: 55px 22px 35px;
+  }
+  .catalog-hero h1 {
+    font-size: 52px;
+  }
+  .catalog-content {
+    display: block;
+    padding: 36px 20px 70px;
+  }
+  .catalog-sidebar {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 0 0 25px;
+    margin-bottom: 30px;
+  }
+  .category-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 18px;
+  }
+  .catalog-results .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 12px;
+  }
+  .catalog-results .product-image-wrap {
+    height: 170px;
+  }
+  .catalog-results-head h2 {
+    font-size: 28px;
+  }
+  .catalog-results-head > span {
+    font-size: 12px;
+  }
+  .detail-page {
+    padding: 28px 18px 70px;
+  }
+  .detail-layout {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .detail-image {
+    min-height: 320px;
+  }
+  .detail-image img {
+    height: 280px;
+  }
+  .detail-info {
+    padding: 10px 0;
+  }
+  .detail-info h1 {
+    font-size: 44px;
+  }
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+  .login-decoration {
+    padding: 45px 28px;
+  }
+  .login-decoration h1 {
+    font-size: 58px;
+  }
+  .login-decoration-bottom {
+    margin-top: 28px;
+  }
+  .login-panel {
+    padding: 50px 25px;
+  }
+  .admin-page,
+  .container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+.device-composition {
+  position: relative;
+  width: 100%;
+  height: 330px;
+  z-index: 2;
+}
+.device-phone {
+  position: absolute;
+  width: 118px;
+  height: 235px;
+  left: 23%;
+  top: 34px;
+  border: 5px solid #34382f;
+  border-radius: 23px;
+  background: #dfe3d5;
+  box-shadow: 18px 22px 28px #34382f25;
+  transform: rotate(-9deg);
+  padding: 7px;
+}
+.device-screen {
+  height: 100%;
+  border-radius: 14px;
+  background: linear-gradient(155deg, #c5cdb3, #eef0e8 60%, #899274);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.device-screen span {
+  font: italic 28px var(--serif);
+  color: #535b42;
+}
+.device-screen i {
+  position: absolute;
+  width: 36px;
+  height: 5px;
+  background: #34382f;
+  border-radius: 10px;
+  top: 8px;
+}
+.device-screen b {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  border: 1px solid #ffffffa8;
+  border-radius: 50%;
+  right: -12px;
+  bottom: 18px;
+}
+.device-laptop {
+  position: absolute;
+  width: 270px;
+  right: 7%;
+  top: 85px;
+  transform: rotate(7deg);
+  filter: drop-shadow(12px 20px 18px #34382f25);
+}
+.laptop-screen {
+  height: 170px;
+  border: 7px solid #41463a;
+  border-bottom-width: 10px;
+  border-radius: 10px 10px 3px 3px;
+  background: linear-gradient(135deg, #dce1d2, #9da68a);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.laptop-screen span {
+  font: italic 33px/0.8 var(--serif);
+  color: #4c5540;
+  letter-spacing: -0.04em;
+}
+.laptop-base {
+  height: 9px;
+  background: linear-gradient(#aeb4a4, #666d5a);
+  width: 110%;
+  margin-left: -5%;
+  border-radius: 0 0 10px 10px;
+}
+.device-earbuds {
+  position: absolute;
+  right: 5%;
+  top: 18px;
+  width: 74px;
+  height: 62px;
+  border-radius: 50%;
+  background: #d7dacd;
+  box-shadow: 0 12px 18px #34382f18;
+  transform: rotate(16deg);
+}
+.device-earbuds i {
+  position: absolute;
+  top: 14px;
+  width: 12px;
+  height: 27px;
+  background: #f7f7f0;
+  border: 1px solid #aeb4a4;
+  border-radius: 9px;
+}
+.device-earbuds i:first-child {
+  left: 18px;
+  transform: rotate(-12deg);
+}
+.device-earbuds i:nth-child(2) {
+  right: 17px;
+  transform: rotate(12deg);
+}
+.device-earbuds b {
+  position: absolute;
+  width: 36px;
+  height: 9px;
+  left: 19px;
+  bottom: 9px;
+  border-radius: 50%;
+  background: #aab19b;
+}
+

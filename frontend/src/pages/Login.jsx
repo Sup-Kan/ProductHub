@@ -1,3 +1,4 @@
+// Biểu mẫu đăng nhập và điều hướng sau khi đăng nhập thành công.
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';

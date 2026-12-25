@@ -1,3 +1,4 @@
+// Nút đăng xuất dùng chung cho các vị trí trên giao diện.
 function LogoutButton({ onClick, className = '' }) {
   return (
     <button type="button" className={`logout-button ${className}`.trim()} onClick={onClick}>

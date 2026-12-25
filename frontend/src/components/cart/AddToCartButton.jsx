@@ -1,6 +1,7 @@
+// Nút thêm sản phẩm vào giỏ và chọn số lượng.
 import { useEffect, useRef, useState } from 'react';
-import { useCart } from '../contexts/CartContext';
-import { getStockLimit, getPurchaseLimit } from '../utils/cartLimits';
+import { useCart } from '../../contexts/CartContext';
+import { getStockLimit, getPurchaseLimit } from '../../utils/cartLimits';
 
 const COOLDOWN_MS = 800; // sau mỗi lần thêm, khóa nút ngắn để chống bấm liên tục
 

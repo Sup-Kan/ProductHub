@@ -1,6 +1,7 @@
+// Các nút lưu và bỏ lưu sản phẩm trong thư viện cá nhân.
 import { Link, useLocation } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
-import { useLibrary } from '../contexts/libraryStore';
+import { useAuth } from '../../contexts/AuthContext';
+import { useLibrary } from '../../contexts/libraryStore';
 
 function LibraryActions({ product }) {
   const { user } = useAuth();

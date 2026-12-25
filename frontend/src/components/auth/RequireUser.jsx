@@ -1,5 +1,6 @@
+// Yêu cầu đăng nhập trước khi hiển thị nội dung con.
 import { Navigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../../contexts/AuthContext';
 
 function RequireUser({ children }) {
   const { user, loading } = useAuth();

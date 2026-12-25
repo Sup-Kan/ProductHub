@@ -1,3 +1,4 @@
+// Hiển thị thông tin chi tiết và các thao tác với một sản phẩm.
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getProductById } from '../services/productService';
@@ -5,9 +6,9 @@ import { getProductImage, PRODUCT_IMAGE_PLACEHOLDER } from '../utils/productImag
 import { useCategories } from '../contexts/CategoryContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useLibrary } from '../contexts/libraryStore';
-import LibraryActions from '../components/LibraryActions';
-import ProductComments from '../components/ProductComments';
-import FavoriteCount from '../components/FavoriteCount';
+import LibraryActions from '../components/library/LibraryActions';
+import ProductComments from '../components/products/ProductComments';
+import FavoriteCount from '../components/products/FavoriteCount';
 
 function ProductDetail() {
   const { categoryName } = useCategories();

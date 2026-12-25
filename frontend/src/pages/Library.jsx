@@ -1,6 +1,7 @@
+// Hiển thị sản phẩm yêu thích hoặc lịch sử xem theo chế độ được chọn.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import ProductList from '../components/ProductList';
+import ProductList from '../components/products/ProductList';
 import { useLibrary } from '../contexts/libraryStore';
 import { getAllProducts, isPublicProduct } from '../services/productService';
 

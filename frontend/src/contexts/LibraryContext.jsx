@@ -1,9 +1,11 @@
+// Quản lý danh sách yêu thích và lịch sử xem theo người dùng.
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from './AuthContext';
 import { LibraryContext } from './libraryStore';
 
 const empty = () => ({ favorites: [], history: [] });
 
+// Đọc thư viện sản phẩm đã lưu.
 function readLibrary(key) {
   try {
     const stored = JSON.parse(localStorage.getItem(key));
@@ -14,6 +16,7 @@ function readLibrary(key) {
   }
 }
 
+// Quản lý thư viện cho một tài khoản.
 function UserLibrary({ storageKey, children }) {
   const [library, setLibrary] = useState(() => storageKey ? readLibrary(storageKey) : empty());
   useEffect(() => {
@@ -33,6 +36,7 @@ function UserLibrary({ storageKey, children }) {
   </LibraryContext.Provider>;
 }
 
+// Cung cấp thư viện theo người dùng.
 export function LibraryProvider({ children }) {
   const { user } = useAuth();
   const key = user ? `producthub-library:${user.uid}` : '';

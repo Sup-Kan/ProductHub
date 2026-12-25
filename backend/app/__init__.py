@@ -1,9 +1,11 @@
+# Tạo ứng dụng Flask và đăng ký các route của API.
 from flask import Flask
 from flask_cors import CORS
 
 from .routes import product_bp
 
 
+# Tạo ứng dụng Flask và đăng ký route.
 def create_app():
     app = Flask(__name__)
 
@@ -22,6 +24,7 @@ def create_app():
     app.register_blueprint(product_bp)
 
     @app.route("/", methods=["GET"])
+    # Trả phản hồi cho đường dẫn gốc của API.
     def home():
         return {
             "success": True,

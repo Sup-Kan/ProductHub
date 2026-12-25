@@ -1,14 +1,22 @@
-import PageSelector from '../components/PageSelector';
+// Trang cửa hàng với tìm kiếm, lọc danh mục và phân trang theo URL.
+import PageSelector from '../components/shared/PageSelector';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import ProductList from '../components/ProductList';
+import ProductList from '../components/products/ProductList';
 import { getAllProducts, isPublicProduct } from '../services/productService';
 import { useCategories } from '../contexts/CategoryContext';
 
 const PAGE_SIZE = 12;
+// Chuẩn hóa văn bản để tìm kiếm không dấu.
 const normalizeText = (value) => (value || '').normalize('NFD')
   .replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 
+// Hiển thị sản phẩm theo bộ lọc và trang hiện tại.
+// Luồng cửa hàng
+// 1. Đọc từ khóa, danh mục và số trang từ URL.
+// 2. Tải sản phẩm qua API rồi lọc các sản phẩm được hiển thị.
+// 3. Lọc theo lựa chọn và lấy phần dữ liệu của trang hiện tại.
+// 4. Khi chuyển trang, cập nhật URL để tính lại danh sách hiển thị.
 function Products() {
   const { categoryName } = useCategories();
   const [products, setProducts] = useState([]);
@@ -16,11 +24,14 @@ function Products() {
   const [error, setError] = useState('');
   const [params, setParams] = useSearchParams();
   const resultsRef = useRef(null);
+  // Đọc bộ lọc và số trang từ URL để giữ khi tải lại.
   const searchTerm = params.get('search') || '';
   const selectedCategory = params.get('category') || '';
   const requestedPage = Number(params.get('page'));
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
 
+  // Đổi bộ lọc trên URL và quay về trang đầu.
+  // Cập nhật bộ lọc trên URL và về trang đầu.
   const updateFilter = (key, value) => {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value); else next.delete(key);
@@ -28,6 +39,7 @@ function Products() {
     setParams(next, { replace: key === 'search' });
   };
 
+  // Tải sản phẩm khi mở trang và bỏ qua kết quả nếu đã rời trang.
   useEffect(() => {
     let cancelled = false;
     getAllProducts()
@@ -44,6 +56,7 @@ function Products() {
   }, []);
 
   const categories = [...new Set(products.map((product) => product.category_id).filter(Boolean))];
+  // Lọc theo từ khóa và danh mục đang chọn.
   const filteredProducts = useMemo(() => {
     const query = normalizeText(searchTerm.trim());
     return products.filter((product) => {
@@ -52,10 +65,13 @@ function Products() {
       return matchesSearch && (!selectedCategory || product.category_id === selectedCategory);
     });
   }, [products, searchTerm, selectedCategory, categoryName]);
+  // Tính số trang và lấy các sản phẩm của trang hiện tại.
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const visibleProducts = filteredProducts.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
+  // Giữ bộ lọc hiện tại khi chuyển trang.
+  // Chuyển trang và giữ bộ lọc hiện tại.
   const goToPage = (nextPage) => {
     if (nextPage < 1 || nextPage > totalPages || nextPage === currentPage) return;
     const next = new URLSearchParams(params);

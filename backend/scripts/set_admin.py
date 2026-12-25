@@ -1,3 +1,4 @@
+# Chạy từ terminal để cấp hoặc thu hồi quyền Admin cho tài khoản.
 """Cấp (hoặc thu hồi) quyền Admin cho một tài khoản Firebase Authentication theo email.
 
     python scripts/set_admin.py admin@example.com             # cấp quyền
@@ -18,6 +19,7 @@ if BACKEND_DIR not in sys.path:
     sys.path.insert(0, BACKEND_DIR)
 
 
+# Cấp hoặc thu hồi quyền Admin theo tham số.
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Cấp/thu hồi quyền Admin theo email.")
     parser.add_argument("email", help="Email của tài khoản Firebase Authentication")

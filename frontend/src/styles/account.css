@@ -1,0 +1,97 @@
+/* Hướng dẫn CSS
+Giao diện đăng nhập và đăng ký.
+login-page chia bố cục, login-panel định dạng biểu mẫu.
+Các quy tắc tài khoản bổ sung có thể nằm trong overrides-late.css.
+
+Cú pháp cơ bản
+.selector {
+  property: value;
+}
+*/
+
+.login-page {
+  min-height: 570px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #eeefe9;
+}
+.login-decoration {
+  padding: 85px 12%;
+  background: #292c25;
+  color: #f7f7f0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+}
+.login-decoration .section-kicker {
+  color: #bfc49f;
+}
+.login-decoration h1 {
+  font: 500 clamp(56px, 6vw, 76px)/0.9 var(--serif);
+  margin: 26px 0;
+}
+.login-decoration h1 em {
+  color: #c5c9a8;
+}
+.login-decoration p {
+  color: #c2c5b7;
+  font-size: 13px;
+}
+.login-decoration-bottom {
+  font: 12px var(--mono);
+  letter-spacing: 0.1em;
+  color: #9da092;
+  margin-top: 70px;
+}
+.login-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 30px;
+}
+.login-panel-inner {
+  width: 100%;
+  max-width: 390px;
+}
+.login-panel h2 {
+  font: 44px var(--serif);
+  margin: 18px 0 6px;
+}
+.login-subtitle {
+  font-size: 13px;
+  color: #777970;
+  margin-bottom: 30px;
+}
+.login-panel form {
+  display: flex;
+  flex-direction: column;
+}
+.login-panel label {
+  font: 12px var(--mono);
+  letter-spacing: 0.08em;
+  margin: 18px 0 8px;
+  color: #666a5c;
+}
+.login-panel input {
+  height: 46px;
+  border: 1px solid #d5d7ce;
+  background: #fff;
+  padding: 0 13px;
+  outline: none;
+  font-size: 13px;
+}
+.login-panel input:focus {
+  border-color: #777c5a;
+}
+.login-submit {
+  border: 0;
+  margin-top: 28px;
+  width: 100%;
+}
+.login-back {
+  display: inline-block;
+  margin-top: 24px;
+  color: #777c5a;
+  font-size: 12px;
+}

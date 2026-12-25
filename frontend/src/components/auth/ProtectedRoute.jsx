@@ -1,5 +1,6 @@
+// Điều hướng người dùng chưa đăng nhập hoặc thiếu quyền khỏi trang quản trị.
 import { Navigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../../contexts/AuthContext';
 
 function ProtectedRoute({ children }) {
     const { user, isAdmin, loading } = useAuth();

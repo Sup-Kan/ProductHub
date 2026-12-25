@@ -1,0 +1,300 @@
+/* Hướng dẫn CSS
+Các quy tắc bổ sung cho thư viện, tài khoản, quản trị và bình luận.
+Tệp được nạp sau các nhóm giao diện chính. Khi hai quy tắc có cùng độ ưu tiên, quy tắc nạp sau được áp dụng.
+Ưu tiên sửa tệp theo chức năng nếu quy tắc mới không cần ghi đè.
+
+Cú pháp cơ bản
+.selector {
+  property: value;
+}
+*/
+
+.library-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.favorite-count {
+  display: block;
+  margin: 6px 0;
+  color: #666;
+  font-size: 12px;
+}
+.library-actions button,
+.library-page > button,
+.library-table-scroll button {
+  border: 1px solid var(--line);
+  background: transparent;
+  border-radius: 4px;
+  padding: 7px 10px;
+  font-size: 13px;
+  color: inherit;
+}
+.library-actions button[aria-pressed="true"],
+.library-nav a[aria-current="page"] {
+  background: #292c25;
+  color: white;
+}
+.library-actions button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+.library-login-link {
+  display: inline-block;
+  margin: 8px 0 16px;
+  text-decoration: underline;
+}
+.library-page {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 60px 30px 90px;
+  min-height: 50vh;
+}
+.library-page h1 {
+  font-family: var(--serif);
+  margin-bottom: 20px;
+}
+.library-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.library-nav a {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 8px 12px;
+}
+.library-table-scroll {
+  overflow-x: auto;
+  margin-top: 20px;
+}
+.library-table-scroll th,
+.library-table-scroll td {
+  min-width: 140px;
+  vertical-align: middle;
+}
+.library-table-scroll th button {
+  display: block;
+  margin-top: 8px;
+}
+.library-logout {
+  background: transparent;
+  border: 0;
+}
+.logout-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid #222;
+  border-radius: 8px;
+  background: #fff;
+  color: #222;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  transition: background-color .15s, color .15s;
+}
+.logout-button:hover,
+.logout-button:focus-visible {
+  background: #171717;
+  color: #fff;
+}
+.logout-button:focus-visible {
+  outline: 2px solid #171717;
+  outline-offset: 3px;
+}
+.logout-button svg { flex: none; }
+.logout-button--header {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 42px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #55584e;
+  font-size: 12px;
+  font-weight: 400;
+}
+.logout-button--header:hover,
+.logout-button--header:focus-visible {
+  background: transparent;
+  color: var(--olive);
+}
+.logout-button--header:focus-visible {
+  outline-color: var(--olive);
+  outline-offset: 1px;
+}
+.logout-button--header svg {
+  width: 20px;
+  height: 20px;
+}
+.delete-button { border-radius: 8px; }
+.account-page > .logout-button {
+  display: flex;
+  margin-left: auto;
+}
+.account-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 48px 24px 80px;
+}
+.account-page h1,
+.account-banner h2 {
+  font-family: var(--serif);
+}
+.account-banner {
+  display: flex;
+  align-items: end;
+  min-height: 200px;
+  margin: 20px 0;
+  padding: 20px;
+  border-radius: 8px;
+  background: linear-gradient(130deg, #596249, #252a20) center / cover;
+}
+.account-banner > div {
+  padding: 10px 16px;
+  background: #252a20d9;
+  color: white;
+  border-radius: 4px;
+}
+.account-banner p { margin: 0; }
+.account-form,
+.account-sections {
+  display: grid;
+  gap: 10px;
+  margin: 24px 0;
+}
+.account-form input {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 10px;
+}
+.account-form button,
+.account-page > button {
+  justify-self: start;
+}
+.account-form button {
+  border-radius: 8px;
+  padding: 10px 18px;
+}
+.account-form .password-link {
+  margin-left: 16px;
+  border: 0;
+  background: transparent;
+  padding: 4px 0;
+  border-radius: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: #222;
+}
+.account-form button[type="submit"] {
+  font-size: 16px;
+}
+.account-sections a {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+}
+.section-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.section-nav button {
+  width: 100%;
+  padding: 13px 16px;
+  border: 1px solid #222;
+  border-radius: 8px;
+  background: #fff;
+  color: #222;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color .15s, color .15s;
+}
+.section-nav button:hover,
+.section-nav button[aria-current="page"] {
+  background: #171717;
+  color: #fff;
+}
+.section-nav button:focus-visible {
+  outline: 2px solid #171717;
+  outline-offset: 3px;
+}
+.account-page {
+  max-width: 1200px;
+}
+.account-layout {
+  display: grid;
+  grid-template-columns: minmax(190px, 240px) minmax(0, 1fr);
+  align-items: start;
+  gap: 32px;
+  margin: 24px 0;
+}
+.account-content {
+  border: 1px solid #dedede;
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+}
+.account-content .account-form,
+.account-content .account-sections {
+  margin: 0;
+}
+.account-sections a {
+  color: #222;
+  border-bottom: 1px solid #dedede;
+  padding: 12px 0;
+}
+.account-sections a:hover { text-decoration: underline; }
+@media (max-width: 700px) {
+  .account-layout { grid-template-columns: 1fr; gap: 16px; }
+}
+.product-comments {
+  margin-top: 40px;
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+}
+.product-comments h2 { font-size: 22px; }
+.product-comments form {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+}
+.product-comments textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 10px;
+}
+.product-comments form button { justify-self: start; }
+.comment-note, .comment-list time { color: #777970; font-size: 13px; }
+.comment-list article {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.comment-list time { margin-left: 12px; }
+.comment-list article p { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.admin-product-table th:last-child,
+.admin-product-table td:last-child {
+  width: 170px;
+  min-width: 170px;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.admin-product-table td:last-child .d-flex {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.admin-product-table td:last-child .btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}

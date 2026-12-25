@@ -1,8 +1,11 @@
+// Ô nhập số trang và nút chuyển đến trang đã chọn.
 import { useState } from 'react';
 
+// Hiển thị ô nhập số trang.
 function PageSelector({ currentPage, totalPages, onPageChange }) {
   const [value, setValue] = useState(String(currentPage));
 
+  // Kiểm tra số trang và chuyển đến trang đó.
   const handleSubmit = (event) => {
     event.preventDefault();
     const nextPage = Number(value);

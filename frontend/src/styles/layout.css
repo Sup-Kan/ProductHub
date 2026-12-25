@@ -1,0 +1,189 @@
+/* Hướng dẫn CSS
+Bố cục dùng chung ở đầu và cuối trang.
+Các nhóm site-header và main-nav điều chỉnh phần đầu trang. site-footer điều chỉnh chân trang.
+Muốn sửa logo hoặc menu, tìm selector tương ứng rồi thêm thuộc tính trong dấu ngoặc nhọn.
+
+Cú pháp cơ bản
+.selector {
+  property: value;
+}
+*/
+
+.announcement-bar {
+  height: 32px;
+  background: #292c25;
+  color: #f7f7f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font: 12px var(--mono);
+  letter-spacing: 0.08em;
+}
+.announcement-bar span {
+  color: #c6c9a8;
+}
+.site-header {
+  background: var(--paper);
+  position: relative;
+  z-index: 10;
+}
+.site-header-inner {
+  max-width: 1280px;
+  height: 94px;
+  padding: 0 38px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 36px;
+}
+.brand-lockup {
+  width: 128px;
+  flex: 0 0 128px;
+  display: flex;
+  align-items: center;
+}
+.brand-lockup img {
+  width: 100%;
+  height: auto;
+  max-height: 68px;
+  object-fit: contain;
+}
+.header-search {
+  height: 44px;
+  max-width: 520px;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  border: 1px solid #d7d8d0;
+  border-radius: 2px;
+  padding: 0 5px 0 14px;
+  background: #fff;
+}
+.search-symbol {
+  font-size: 26px;
+  line-height: 1;
+  color: #777c5a;
+  margin-right: 10px;
+}
+.header-search input {
+  border: 0;
+  outline: 0;
+  min-width: 0;
+  flex: 1;
+  background: transparent;
+  font-size: 13px;
+}
+.header-search button {
+  border: 0;
+  background: #292c25;
+  color: white;
+  padding: 10px 17px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.header-icon-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  color: #55584e;
+}
+.header-icon-link span {
+  font-size: 21px;
+}
+.main-nav {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.main-nav-inner {
+  height: 45px;
+  max-width: 1204px;
+  padding: 0 38px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: 34px;
+}
+.nav-link {
+  font-size: 12px;
+  color: #55584e;
+  position: relative;
+}
+.nav-link.active,
+.nav-link:hover {
+  color: #252722;
+}
+.nav-link.active:after {
+  content: "";
+  height: 1px;
+  position: absolute;
+  bottom: -15px;
+  left: 0;
+  right: 0;
+  background: #777c5a;
+}
+.site-footer {
+  background: #292c25;
+  color: #f2f2eb;
+  padding: 62px max(38px, calc((100% - 1124px) / 2)) 0;
+}
+.footer-inner {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+  gap: 45px;
+  padding-bottom: 52px;
+}
+.footer-brand-name {
+  font: 36px var(--serif);
+}
+.footer-brand-name span {
+  color: #bfc49f;
+}
+.footer-brand p {
+  font: italic 17px var(--serif);
+  color: #c2c5b7;
+  margin: 8px 0;
+}
+.footer-brand .footer-note {
+  font: 12px/1.8 "Karla";
+  color: #9da092;
+  max-width: 260px;
+  margin-top: 18px;
+}
+.footer-inner h3 {
+  font: 12px var(--mono);
+  letter-spacing: 0.12em;
+  color: #bfc49f;
+  margin: 8px 0 20px;
+}
+.footer-inner > div:not(:first-child) {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.footer-inner a,
+.footer-inner p {
+  font-size: 12px;
+  color: #c2c5b7;
+  margin: 0;
+}
+.footer-inner a:hover {
+  color: white;
+}
+.footer-bottom {
+  border-top: 1px solid #ffffff26;
+  display: flex;
+  justify-content: space-between;
+  padding: 18px 0;
+  color: #9da092;
+  font: 12px var(--mono);
+  letter-spacing: 0.06em;
+}

@@ -1,0 +1,32 @@
+/* Hướng dẫn CSS
+Giao diện hộp thoại xác nhận xóa trong quản trị.
+admin-delete-dialog định dạng hộp thoại. ::backdrop định dạng nền tối phía sau.
+Thêm quy tắc cho nút trong hộp thoại bằng selector .admin-delete-dialog .btn.
+
+Cú pháp cơ bản
+.selector {
+  property: value;
+}
+*/
+
+.admin-delete-dialog {
+  width: min(420px, calc(100% - 32px));
+  border: 1px solid #dedbd2;
+  border-radius: 12px;
+  padding: 24px;
+  color: #20231e;
+  background: #faf9f5;
+  box-shadow: 0 12px 40px #0003;
+}
+.admin-delete-dialog::backdrop {
+  background: #0008;
+}
+.admin-delete-dialog h2 {
+  font-size: 1.5rem;
+  margin: 0 0 12px;
+}
+.admin-delete-dialog p {
+  margin: 0 0 24px;
+  overflow-wrap: anywhere;
+}
+

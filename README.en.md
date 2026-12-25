@@ -160,6 +160,20 @@ ProductHub/
 │   ├── .env.example
 │   └── requirements.txt
 ├── frontend/                 # React and Vite
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── admin/        # Category and product management forms
+│   │   │   ├── products/     # Product cards, lists and comments
+│   │   │   ├── cart/         # Add-to-cart button
+│   │   │   ├── auth/         # Sign-in and route components
+│   │   │   ├── layout/       # Header and footer
+│   │   │   ├── library/      # Personal library actions
+│   │   │   └── shared/       # Table cells, pagination and dialogs
+│   │   ├── contexts/         # Shared state
+│   │   ├── pages/            # Application pages
+│   │   ├── services/         # API calls
+│   │   ├── styles/           # CSS by feature
+│   │   └── index.css         # Imports CSS files
 │   └── .env.example
 ├── database/                 # Sample product data
 ├── firestore.rules

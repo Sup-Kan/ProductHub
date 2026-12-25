@@ -1,7 +1,8 @@
+// Hiển thị thông tin tài khoản và các mục cá nhân.
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import LogoutButton from '../components/LogoutButton';
+import LogoutButton from '../components/auth/LogoutButton';
 
 const sections = [
   ['favorites', 'Sản phẩm yêu thích'],

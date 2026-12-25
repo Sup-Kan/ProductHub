@@ -1,3 +1,4 @@
+// Khởi tạo Firebase phía trình duyệt từ cấu hình môi trường.
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 

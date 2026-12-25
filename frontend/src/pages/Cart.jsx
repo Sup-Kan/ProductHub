@@ -1,3 +1,4 @@
+// Hiển thị giỏ hàng, cập nhật số lượng và xử lý bước xác nhận.
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../contexts/CartContext';

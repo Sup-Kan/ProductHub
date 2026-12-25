@@ -1,6 +1,7 @@
+// Hiển thị số người yêu thích sản phẩm.
 import { useEffect, useState } from 'react';
-import { useAuth } from '../contexts/AuthContext';
-import { useLibrary } from '../contexts/libraryStore';
+import { useAuth } from '../../contexts/AuthContext';
+import { useLibrary } from '../../contexts/libraryStore';
 
 function FavoriteCount({ productId }) {
   const { user } = useAuth();

@@ -1,3 +1,4 @@
+# Đọc cấu hình và khởi tạo kết nối Firebase Admin cho backend.
 
 import os
 from importlib import import_module
@@ -24,6 +25,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 load_dotenv(os.path.join(BASE_DIR, ".env"))
 
 
+# Khởi tạo hoặc lấy kết nối Firebase hiện có.
 def initialize_firebase():
     """Khởi tạo Firebase và trả về Firestore client."""
 

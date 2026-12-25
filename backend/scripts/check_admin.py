@@ -1,3 +1,4 @@
+# Chạy từ terminal để xem quyền Admin của tài khoản hoặc liệt kê các Admin.
 """Kiểm tra quyền Admin của một tài khoản, hoặc liệt kê tất cả Admin.
 
     python scripts/check_admin.py admin@example.com
@@ -13,6 +14,7 @@ if BACKEND_DIR not in sys.path:
     sys.path.insert(0, BACKEND_DIR)
 
 
+# Kiểm tra hoặc liệt kê tài khoản Admin theo tham số.
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Kiểm tra quyền Admin.")
     parser.add_argument("email", nargs="?", help="Email cần kiểm tra")

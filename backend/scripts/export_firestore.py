@@ -1,3 +1,4 @@
+# Xuất dữ liệu Firestore ra JSON để lưu hoặc sử dụng lại.
 """Xuất collection `products` của Firestore ra database/products.json.
 
 Dùng để tạo dữ liệu mẫu từ Firebase Project hiện tại (giữ đúng tên trường và kiểu dữ liệu).
@@ -21,6 +22,7 @@ DEFAULT_OUTPUT = os.path.join(os.path.dirname(BACKEND_DIR), "database", "product
 COLLECTION = "products"
 
 
+# Chuyển giá trị đặc biệt thành dạng có thể ghi vào JSON.
 def json_default(value):
     if isinstance(value, datetime):
         if value.tzinfo is None:
@@ -29,6 +31,7 @@ def json_default(value):
     raise TypeError(f"Kiểu dữ liệu chưa hỗ trợ khi xuất JSON: {type(value).__name__}")
 
 
+# Đọc tùy chọn và xuất dữ liệu Firestore ra file.
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Xuất collection products ra file JSON.")
     parser.add_argument("--output", default=DEFAULT_OUTPUT, help="File JSON đích (mặc định: database/products.json)")

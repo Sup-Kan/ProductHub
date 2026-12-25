@@ -1,0 +1,145 @@
+/* Hướng dẫn CSS
+Giao diện trang chi tiết sản phẩm.
+Nhóm detail-layout chia bố cục ảnh và thông tin. detail-specs và detail-technical-specs định dạng thông số.
+Thêm selector bắt đầu bằng .detail- để giới hạn thay đổi ở trang chi tiết.
+
+Cú pháp cơ bản
+.selector {
+  property: value;
+}
+*/
+
+.detail-page {
+  max-width: 1200px;
+  margin: auto;
+  padding: 40px 38px 100px;
+}
+.detail-breadcrumb {
+  font: 12px var(--mono);
+  letter-spacing: 0.08em;
+  color: #85887b;
+  margin-bottom: 35px;
+  display: flex;
+  gap: 12px;
+}
+.detail-layout {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 8%;
+}
+.detail-image {
+  min-height: 500px;
+  background: #eeefe9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.detail-image img {
+  width: 80%;
+  height: 420px;
+  object-fit: contain;
+}
+.detail-image-index {
+  position: absolute;
+  top: 20px;
+  left: 22px;
+  font: 12px var(--mono);
+  color: #85887b;
+  letter-spacing: 0.1em;
+}
+.detail-info {
+  padding: 38px 0;
+}
+.detail-info h1 {
+  font: 500 54px/0.98 var(--serif);
+  margin: 18px 0;
+}
+.detail-price {
+  font-size: 19px;
+  font-weight: 600;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+.detail-description {
+  font-size: 14px;
+  line-height: 1.9;
+  color: #777970;
+  margin: 24px 0;
+}
+.detail-introduction h2 {
+  margin-top: 24px;
+  font-size: 18px;
+}
+.detail-introduction .detail-description {
+  margin-top: 8px;
+}
+.detail-specs {
+  border-top: 1px solid var(--line);
+}
+.detail-specs div {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.detail-specs span {
+  font: 12px var(--mono);
+  letter-spacing: 0.08em;
+  color: #85887b;
+}
+.detail-specs strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+.detail-technical-specs {
+  margin: 24px 0;
+}
+.detail-technical-specs h2 {
+  font-size: 18px;
+}
+.detail-technical-specs dl {
+  margin: 12px 0 0;
+  border-top: 1px solid var(--line);
+}
+.detail-technical-specs dl div {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) minmax(0, 2fr);
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.detail-technical-specs dt { font-weight: 600; }
+.detail-technical-specs dd { margin: 0; }
+.detail-technical-specs p { color: #777970; font-size: 14px; }
+.detail-note {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #85887b;
+  margin: 22px 0;
+}
+.detail-back {
+  margin-top: 8px;
+}
+.detail-reference {
+  margin: 20px 0;
+}
+.detail-reference h2 {
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+.detail-reference p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #777970;
+}
+.detail-state {
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}

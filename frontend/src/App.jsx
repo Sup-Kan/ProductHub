@@ -1,3 +1,4 @@
+// Khai báo các đường dẫn và trang tương ứng của ứng dụng.
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Home from './pages/Home';
 import Login from './pages/Login';
@@ -5,18 +6,20 @@ import Register from './pages/Register';
 import Admin from './pages/Admin';
 import Products from './pages/Products';
 import ProductDetail from './pages/ProductDetail';
-import ProtectedRoute from './components/ProtectedRoute';
-import { SiteHeader, SiteFooter } from './components/SiteLayout';
+import ProtectedRoute from './components/auth/ProtectedRoute';
+import { SiteHeader, SiteFooter } from './components/layout/SiteLayout';
 import { CategoryProvider } from './contexts/CategoryContext';
 import { LibraryProvider } from './contexts/LibraryContext';
-import RequireUser from './components/RequireUser';
+import RequireUser from './components/auth/RequireUser';
 import Library from './pages/Library';
 import Account from './pages/Account';
 
+// Bọc trang công khai bằng bố cục chung.
 function PublicShell({ children }) {
   return <><SiteHeader /><main>{children}</main><SiteFooter /></>;
 }
 
+// Khai báo trang tương ứng với từng đường dẫn.
 function App() {
   return (
     <BrowserRouter>
